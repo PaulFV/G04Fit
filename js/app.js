@@ -121,7 +121,7 @@
      ------------------------------------------------------------ */
   var lastView = null;
 
-  function render(afterFn) {
+  function render(afterFn, quiet) {
     var view = G.views[current];
     if (!view) { current = 'dashboard'; view = G.views.dashboard; }
 
@@ -152,6 +152,9 @@
     var oldHost = u.$('#viewHost');
     var host = oldHost.cloneNode(false);
     host.innerHTML = view.render(currentParams) || '';
+    // Neuaufbau innerhalb derselben Ansicht (+ Satz, Pause ändern …): ohne
+    // Einblend-Animation, sonst blendet die ganze Seite aus und springt 14 px.
+    if (quiet) host.classList.add('is-quiet');
     oldHost.replaceWith(host);
 
     if (view.mount) {
@@ -210,7 +213,7 @@
 
   function rerender(afterFn) {
     currentParams = null;
-    render(afterFn);
+    render(afterFn, true);
   }
 
   /* ------------------------------------------------------------
