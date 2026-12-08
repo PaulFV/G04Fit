@@ -197,6 +197,13 @@
   0%,100%{transform:scale(1)}
   50%{transform:scale(1.12);box-shadow:0 0 14px rgba(61,255,158,.6)}
 }
+/* Beim Tippen in einer Übung ruhen die Dauer-Animationen: Das ständige
+   Neuzeichnen ließ den Cursor im Eingabefeld hin und her wandern (nur bei
+   der „nächsten“ Übung, nur auf dem Handy). Die Hervorhebung bleibt statisch. */
+[data-block].is-up-next:focus-within{animation:none;box-shadow:0 0 0 2px rgba(61,255,158,.6)}
+[data-block]:focus-within .set-row.is-next-set,
+[data-block]:focus-within .set-row.is-next-set .set-check{animation:none}
+[data-block]:focus-within .set-row.is-next-set{background:rgba(61,255,158,.08)}
 /* Notiz zur Einheit: ausklappbar */
 .note-card__toggle{width:100%;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .note-card__toggle h3{margin:0}
