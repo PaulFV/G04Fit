@@ -581,9 +581,8 @@
       (ex.time
         ? '<button type="button" class="hold-start" data-act="hold" data-b="' + bi + '" data-s="' + si + '">' + u.icon('play', 14) + '<span>Starten</span></button>'
         : ownWeightOnly(ex) ? ownWeightCell()
-        : '<div class="input-suffix"><input class="input" type="number" inputmode="decimal" step="' +
-        (ex.inc || 2.5) + '" min="0" value="' + set.weight + '" data-f="weight" aria-label="Gewicht"><span>kg</span></div>') +
-      '<div class="input-suffix"><input class="input" type="number" inputmode="numeric" step="1" min="0" value="' +
+        : '<div class="input-suffix"><input class="input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="' + set.weight + '" data-f="weight" aria-label="Gewicht"><span>kg</span></div>') +
+      '<div class="input-suffix"><input class="input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" value="' +
       set.reps + '" data-f="reps" aria-label="' + (ex.time ? 'Sekunden' : 'Wiederholungen') + '"><span>' +
       (ex.time ? 's' : '×') + '</span></div>' +
       '<button class="set-check" data-act="toggle" aria-label="Satz abhaken">' + u.icon('check', 18) + '</button>' +
@@ -1388,7 +1387,7 @@
         var row = t.closest('.set-row');
         var bi = +row.getAttribute('data-b'), si = +row.getAttribute('data-s');
         var f = t.getAttribute('data-f');
-        s.session.exercises[bi].sets[si][f] = u.clamp(u.num(t.value, 0), 0, 1000);
+        s.session.exercises[bi].sets[si][f] = u.clamp(u.num(String(t.value).replace(',', '.'), 0), 0, 1000);
         refreshHero();
         if (f === 'reps') refreshRepsTotal(host, bi);
         saveSoon();
