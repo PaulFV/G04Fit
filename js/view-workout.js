@@ -117,6 +117,33 @@
     tickClock();
   }
 
+  /** Das angetippte Eingabefeld soll über der Tastatur und unter der Kopfzeile
+      liegen. Safari auf dem iPhone verschiebt die Seite beim Öffnen der Tastatur
+      selbst, trifft das Feld aber nicht immer (Cursor dann verdeckt). Deshalb
+      wird nach dem Aufklappen der Tastatur geprüft und nur dann nachgeführt,
+      wenn das Feld nicht ganz im sichtbaren Bereich liegt. */
+  function keepVisible(el) {
+    var vv = window.visualViewport;
+    function check() {
+      if (document.activeElement !== el) return;
+      var bar = document.querySelector('.topbar');
+      var top = (vv ? vv.offsetTop : 0) + (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 12;
+      var bottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 12;
+      var r = el.getBoundingClientRect();
+      if (r.top >= top && r.bottom <= bottom) return;
+      var mid = (top + bottom) / 2;
+      window.scrollBy(0, (r.top + r.bottom) / 2 - mid);
+    }
+    setTimeout(check, 120);
+    setTimeout(check, 450);
+    setTimeout(check, 900);
+    if (vv) {
+      var on = function () { check(); };
+      vv.addEventListener('resize', on);
+      setTimeout(function () { vv.removeEventListener('resize', on); }, 1500);
+    }
+  }
+
   /** Nach der letzten erledigten Serie einer Übung: zur nächsten Übung mit
       offenen Sätzen scrollen und sie kurz hervorheben. */
   function focusNextBlock(host, bi) {
@@ -1380,6 +1407,15 @@
         s.session.restSeconds = v;
         refreshAllRepsTotals(host);
         G.store.save();
+      }, signal);
+
+      /* --- Feld antippen (iPhone): Dauer-Animationen ruhen, Feld bleibt sichtbar --- */
+      u.on(host, 'focusin', '.set-row input', function (e, t) {
+        host.classList.add('is-editing');
+        keepVisible(t);
+      }, signal);
+      u.on(host, 'focusout', '.set-row input', function () {
+        host.classList.remove('is-editing');
       }, signal);
 
       /* --- Werte ändern --- */
