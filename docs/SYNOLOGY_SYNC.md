@@ -63,11 +63,41 @@ Beim ersten Abgleich gilt: Was der Server schon kennt, hat Vorrang. Ein frisch i
 
 Jede Person bekommt auf dem Server **einen eigenen Benutzer mit eigenem Ordner** und ein **eigenes
 Sync-Passwort**. Die Daten vermischen sich nicht, und auch du als Besitzer der Synology kannst die
-Daten der anderen nicht lesen.
+Daten der anderen nicht lesen (sie sind mit deren Sync-Passwort verschlüsselt).
 
-Die Benutzer legst du wie bei G04Passwort im Compose-Projekt an (G04Passwort → Cloud Sync → *Nur für
-den Besitzer der Synology* → *Weitere Personen*). Die Person trägt dann in G04Fit ihren eigenen
-Benutzernamen und ihr Server-Passwort ein. G04Fit erzeugt keine Server-Benutzer.
+### Personen einladen (nur der Besitzer der Synology)
+
+1. **Einstellungen → Cloud-Sync** ganz unten: Schalter **„Ich bin der Besitzer der Synology“**
+   einschalten.
+2. **Server-Adresse für die Einladungen**, **dein Benutzername** und **dein Server-Passwort**
+   eintragen (bei verbundenem Gerät sind sie schon ausgefüllt).
+3. **Person hinzufügen:** Name eingeben. Benutzername und ein langes Server-Passwort erzeugt die App
+   (änderbar). Höchstens 8 weitere Personen.
+4. **Projekt für die Synology anzeigen → Kopieren.** Im Container Manager beim Projekt `g04sync`
+   die `docker-compose.yml` durch den Text ersetzen (Projekt → Aktion → Bearbeiten) und neu
+   erstellen.
+5. Bei jeder Person **Einladung kopieren** und ihr schicken (z. B. per WhatsApp). Die Nachricht
+   enthält einen Link mit Server und Benutzername und, als eigene Zeile, `Server-Passwort: …`. Das
+   Passwort steht nicht im Link, damit es nicht im Browserverlauf landet. Danach die Nachricht
+   löschen.
+
+> **Wichtig: Das Projekt ersetzt das bisherige.** Trage deshalb **alle** Personen ein, auch die,
+> die du schon in G04Passwort angelegt hast, mit ihrem bisherigen Server-Passwort. Wer im neuen
+> Projekt fehlt, verliert den Zugang zum Server. Der Hauptbenutzer bleibt im Wurzelordner des
+> Volumes, jede weitere Person bekommt `/data/users/<name>`; der Hauptbenutzer hat auf `/users/`
+> keinen Zugriff. Das erzeugte Projekt ist dasselbe wie bei G04Passwort.
+
+**Die eingeladene Person** öffnet den Link (oder fügt die ganze Nachricht unter *Cloud-Sync →
+Einladung einfügen* ein). Adresse, Benutzername und Server-Passwort sind danach ausgefüllt. Sie legt
+ihr **eigenes Sync-Passwort** fest und tippt **Verbinden**. Die App verbindet sich nie von allein.
+
+**Wo liegt die Personenliste?** Verschlüsselt (AES-256-GCM) im lokalen Speicher dieses Geräts. Der
+Schlüssel ist ein nicht auslesbarer Schlüssel des Browsers (IndexedDB). Sie übersteht also einen
+Neustart. Gehen die Browserdaten verloren, zeigt die App eine Meldung, und du kannst die Liste
+verwerfen und neu eintragen. Die Passwörter stehen weiter im Projekt auf der Synology.
+
+Einen Server-Benutzer entfernst du, indem du ihn aus der Liste streichst und das Projekt neu
+erzeugst. Sein Ordner bleibt im Volume liegen, bis du ihn löschst.
 
 ## Was synchronisiert wird
 

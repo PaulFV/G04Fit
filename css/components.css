@@ -157,6 +157,11 @@
 .pw__t{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 12px;border:1px solid var(--glass-br,rgba(255,255,255,.14));
   border-radius:10px;background:transparent;color:var(--neon);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .pw__t:active{background:var(--neon-dim,rgba(61,255,158,.12))}
+.own-p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--glass-br,rgba(255,255,255,.14));border-radius:12px}
+.own-p__t{display:flex;flex-direction:column;min-width:0}
+.own-p__t span{word-break:break-all}
+.own-p__b{display:flex;flex-wrap:wrap;gap:6px}
+.own-pre{margin:0;max-height:48vh;overflow:auto;white-space:pre;font-family:var(--mono);font-size:12px;line-height:1.5;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);user-select:all}
 .input-suffix{position:relative}
 .input-suffix span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--tx-2);font-size:13px;pointer-events:none}
 .input-suffix .input{padding-right:44px}

@@ -178,6 +178,7 @@
      #exercises) landen automatisch im passenden Reiter. */
   var ALIAS = {
     journey: { to: 'progress', tab: 'journey' },
+    sync: { to: 'settings', tab: 'sync' },
     exercises: { to: 'workout', tab: 'uebungen' },
     profile: { to: 'settings', tab: 'profile' },
     coach: { to: 'settings', tab: 'coach' },

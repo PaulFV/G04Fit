@@ -97,6 +97,58 @@
       'The data on the server belongs to a different sync password. Please set up synchronisation again.',
     'Technische Details': 'Technical details',
     'Anzeigen': 'Show',
+    'Ich bin der Besitzer der Synology': 'I own the Synology',
+    'Andere Personen einladen und das Projekt für den Container Manager erzeugen. Nur du brauchst das.':
+      'Invite other people and create the project for Container Manager. Only you need this.',
+    'Das erzeugte Projekt ersetzt das bisherige auf der Synology.': 'The generated project replaces the existing one on the Synology.',
+    'Trage deshalb alle Personen ein, auch die, die du schon in G04Passwort angelegt hast. Wer fehlt, verliert den Zugang zum Server.':
+      'So enter all people, including those you already created in G04Passwort. Anyone missing loses access to the server.',
+    'Server-Adresse für die Einladungen': 'Server address for the invitations',
+    'Dein Benutzername auf dem Server': 'Your user name on the server',
+    'Dein Server-Passwort': 'Your server password',
+    'Kommt in das Projekt. Es wird nicht gespeichert.': 'Goes into the project. It is not stored.',
+    'Eingeladene Personen': 'Invited people',
+    'Lade …': 'Loading …',
+    'Noch niemand. Jede Person bekommt einen eigenen Server-Zugang, einen eigenen Ordner und ein eigenes Sync-Passwort.':
+      'Nobody yet. Each person gets their own server access, their own folder and their own sync password.',
+    'Einladung kopieren': 'Copy invitation',
+    'Passwort': 'Password',
+    'Person hinzufügen': 'Add person',
+    'Projekt für die Synology anzeigen': 'Show project for the Synology',
+    'Die Liste der eingeladenen Personen ist nicht lesbar.': 'The list of invited people cannot be read.',
+    'Der Schlüssel dieses Geräts fehlt, zum Beispiel weil die Browserdaten gelöscht wurden. Die Passwörter stehen noch im Projekt auf der Synology. Du kannst die Liste verwerfen und die Personen neu eintragen.':
+      'This device’s key is missing, for example because browser data was deleted. The passwords are still in the project on the Synology. You can discard the list and enter the people again.',
+    'Liste verwerfen': 'Discard list',
+    'Die nicht lesbare Liste wird gelöscht. Die Personen musst du danach neu eintragen.': 'The unreadable list will be deleted. You will have to enter the people again afterwards.',
+    'Verwerfen': 'Discard',
+    'Name': 'Name',
+    'Benutzername auf dem Server': 'User name on the server',
+    'Server-Passwort der Person': 'Server password of the person',
+    'Wird automatisch erzeugt. Du kannst es ändern oder neu erzeugen.': 'Generated automatically. You can change it or generate a new one.',
+    'Neu erzeugen': 'Generate new',
+    'Hinzufügen': 'Add',
+    'Bitte einen Namen eingeben.': 'Please enter a name.',
+    'Das Server-Passwort braucht mindestens 12 Zeichen.': 'The server password needs at least 12 characters.',
+    'Das Server-Passwort darf keine Leerzeichen enthalten.': 'The server password must not contain spaces.',
+    'Ein Benutzername kommt doppelt vor (Groß- und Kleinschreibung zählt nicht).': 'A user name appears twice (upper and lower case do not count as different).',
+    'Es sind höchstens 8 weitere Personen möglich.': 'At most 8 more people are possible.',
+    'Ein Benutzername ist ungültig: 3 bis 32 Zeichen aus Buchstaben, Ziffern, Punkt, Strich und Unterstrich.':
+      'A user name is invalid: 3 to 32 characters of letters, digits, dot, dash and underscore.',
+    'Bitte zuerst deinen eigenen Benutzernamen eintragen.': 'Please enter your own user name first.',
+    'Bitte deinen Benutzernamen und dein Server-Passwort eintragen. Sie kommen in das Projekt.': 'Please enter your user name and your server password. They go into the project.',
+    'Bitte die Server-Adresse für die Einladungen eintragen. Sie muss mit https beginnen.': 'Please enter the server address for the invitations. It must start with https.',
+    'Projekt für die Synology': 'Project for the Synology',
+    'Enthält alle Passwörter im Klartext. Nur in den Container Manager einfügen und nirgends sonst ablegen.':
+      'Contains all passwords in plain text. Only paste it into Container Manager and store it nowhere else.',
+    'Text kopieren.': 'Copy the text.',
+    'Danach jeder Person die Einladung schicken (Knopf „Einladung kopieren“).': 'Then send each person the invitation (button “Copy invitation”).',
+    'Kopieren': 'Copy',
+    'Das Projekt liegt in der Zwischenablage. Danach löschen.': 'The project is in the clipboard. Delete it afterwards.',
+    'Einladung kopiert': 'Invitation copied',
+    'Schick sie der Person (z. B. per WhatsApp) und lösche sie danach.': 'Send it to the person (e.g. via WhatsApp) and delete it afterwards.',
+    'Person entfernen': 'Remove person',
+    'Entfernen': 'Remove',
+    'Fehler': 'Error',
     'Verbergen': 'Hide',
 
     /* Datenschutz & Sicherung */
@@ -258,26 +310,13 @@
   }
 
   /* ---------- Einladung (Link + Zeile „Server-Passwort: …“) ---------- */
-  function parseInvite(text) {
-    var urls = String(text || '').match(/https?:\/\/[^\s<>"]+/g) || [];
-    for (var i = 0; i < urls.length; i++) {
-      var q;
-      try { q = new URL(urls[i]).searchParams; } catch (e) { continue; }
-      var server = q.get('sync'), user = q.get('user');
-      if (!server || !user || !USER_RE.test(user)) continue;
-      try { if (core.normalizeUrl(server).protocol !== 'https:') continue; } catch (e) { continue; }
-      var pw = /(?:Server-Passwort|Server password):\s*(\S+)/i.exec(text);
-      return { server: server.trim(), user: user, password: pw ? pw[1] : '' };
-    }
-    return null;
-  }
+  function parseInvite(text) { return core.parseInvite(text); }
   function launchInvite() {
-    try { return parseInvite(location.href); } catch (e) { return null; }
+    try { return core.parseInvite(location.href); } catch (e) { return null; }
   }
   function appUrl() { return location.origin + location.pathname; }
   function inviteMessage(cfg) {
-    var link = appUrl() + '?sync=' + encodeURIComponent(cfg.url) + '&user=' + encodeURIComponent(cfg.user);
-    return 'G04Fit – Synchronisation einrichten\n' + link + '\nServer-Passwort: ' + cfg.pass;
+    return core.inviteMessage({ appUrl: appUrl(), server: cfg.url, user: cfg.user, password: cfg.pass });
   }
 
   /* ---------- Seite ---------- */
@@ -419,13 +458,251 @@
     }
   }
 
+
+  /* ---------- Besitzer der Synology: Personen einladen ---------- */
+  var PEOPLE_KEY = 'gofit.sync.people';
+  var OWNER_FLAG = 'gofit.sync.owner';
+  var PEOPLE_AAD = 'g04fit:sync-people:v1';
+  var own = { people: [], loaded: false, error: null, fields: {}, shown: {} };
+
+  /* Die Liste der eingeladenen Personen (Name, Benutzername, Server-Passwort) liegt verschlüsselt im
+     lokalen Speicher. Der Schlüssel ist ein nicht auslesbarer WebCrypto-Schlüssel in IndexedDB: Wer nur
+     den localStorage (oder einen Export davon) sieht, kann die Passwörter nicht lesen. */
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('g04fit-sync', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('keys'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  async function deviceKey() {
+    var db = await idbOpen();
+    var existing = await new Promise(function (res, rej) {
+      var q = db.transaction('keys').objectStore('keys').get('people');
+      q.onsuccess = function () { res(q.result); };
+      q.onerror = function () { rej(q.error); };
+    });
+    if (existing) return existing;
+    var key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    await new Promise(function (res, rej) {
+      var tx = db.transaction('keys', 'readwrite');
+      tx.objectStore('keys').put(key, 'people');
+      tx.oncomplete = function () { res(); };
+      tx.onerror = function () { rej(tx.error); };
+    });
+    return key;
+  }
+  async function loadPeople() {
+    var raw = null;
+    try { raw = localStorage.getItem(PEOPLE_KEY); } catch (e) { /* gesperrt */ }
+    if (!raw) return [];
+    var j = await core._crypto.decryptJson(await deviceKey(), raw, PEOPLE_AAD);
+    return Array.isArray(j.people) ? j.people : [];
+  }
+  async function savePeople(list) {
+    if (!list.length) { try { localStorage.removeItem(PEOPLE_KEY); } catch (e) { /* egal */ } return; }
+    var text = await core._crypto.encryptJson(await deviceKey(), { people: list }, PEOPLE_AAD);
+    localStorage.setItem(PEOPLE_KEY, text);
+  }
+  function ownerOn() { try { return localStorage.getItem(OWNER_FLAG) === '1'; } catch (e) { return false; } }
+
+  function ownVal(k) {
+    var cfg = ctl.config() || {};
+    var d = { server: cfg.url || '', user: cfg.user || 'g04sync', pass: cfg.pass || '' };
+    return own.fields[k] !== undefined ? own.fields[k] : d[k];
+  }
+
+  function ownerShell() {
+    return '<div class="card stack" id="syOwner"></div>';
+  }
+  function ownerHtml() {
+    var on = ownerOn();
+    var h = '<label class="switch" style="padding:0"><input type="checkbox" id="syOwnerSw"' + (on ? ' checked' : '') + '>' +
+      '<span class="switch__track"></span><span class="switch__label"><b>Ich bin der Besitzer der Synology</b>' +
+      '<span>Andere Personen einladen und das Projekt für den Container Manager erzeugen. Nur du brauchst das.</span></span></label>';
+    if (!on) return h;
+    h += '<div class="note note--danger">' + u.icon('warn', 18) + '<div class="small"><b>Das erzeugte Projekt ersetzt das bisherige auf der Synology.</b> ' +
+      'Trage deshalb <b>alle</b> Personen ein, auch die, die du schon in G04Passwort angelegt hast. Wer fehlt, verliert den Zugang zum Server.</div></div>';
+    if (own.error) {
+      h += '<div class="note note--danger" id="syOwnerErr">' + u.icon('warn', 18) + '<div><b>' + u.esc(tr('Die Liste der eingeladenen Personen ist nicht lesbar.')) + '</b>' +
+        '<p class="small" style="margin:6px 0 0">' + u.esc(tr('Der Schlüssel dieses Geräts fehlt, zum Beispiel weil die Browserdaten gelöscht wurden. Die Passwörter stehen noch im Projekt auf der Synology. Du kannst die Liste verwerfen und die Personen neu eintragen.')) + '</p>' +
+        '<p class="small muted" style="margin:6px 0 0;word-break:break-all">' + u.esc(own.error) + '</p>' +
+        '<button class="btn btn--danger" type="button" data-act="people-reset" style="margin-top:10px">' + u.icon('trash', 16) + ' Liste verwerfen</button></div></div>';
+      return h;
+    }
+    h += '<div class="field"><label for="ownServer">Server-Adresse für die Einladungen</label>' +
+      '<input class="input" id="ownServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://name.myfritz.net:7443" value="' + u.esc(ownVal('server')) + '"></div>' +
+      '<div class="field"><label for="ownUser">Dein Benutzername auf dem Server</label>' +
+      '<input class="input" id="ownUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + u.esc(ownVal('user')) + '"></div>' +
+      '<div class="field"><label for="ownPass">Dein Server-Passwort</label>' +
+      pw('<input class="input" id="ownPass" type="password" autocomplete="off" value="' + u.esc(ownVal('pass')) + '">') +
+      '<span class="field__hint">Kommt in das Projekt. Es wird nicht gespeichert.</span></div>';
+    h += '<h4 style="margin:6px 0 0">Eingeladene Personen</h4>';
+    if (!own.loaded) h += '<p class="muted small">Lade …</p>';
+    else if (!own.people.length) h += '<p class="muted small" style="margin:0">Noch niemand. Jede Person bekommt einen eigenen Server-Zugang, einen eigenen Ordner und ein eigenes Sync-Passwort.</p>';
+    own.people.forEach(function (x, i) {
+      h += '<div class="own-p"><div class="own-p__t"><b>' + u.esc(x.name) + '</b><span class="small muted">' + u.esc(x.username) +
+        (own.shown[i] ? ' · ' + u.esc(x.password) : '') + '</span></div><div class="own-p__b">' +
+        '<button class="btn btn--sm" type="button" data-act="p-invite" data-i="' + i + '">' + u.icon('share', 14) + ' Einladung kopieren</button>' +
+        '<button class="btn btn--sm" type="button" data-act="p-show" data-i="' + i + '">' + (own.shown[i] ? 'Verbergen' : 'Passwort') + '</button>' +
+        '<button class="btn btn--sm btn--danger" type="button" data-act="p-del" data-i="' + i + '">' + u.icon('trash', 14) + '</button></div></div>';
+    });
+    h += '<div class="btn-row">' +
+      '<button class="btn" type="button" data-act="p-add"' + (own.people.length >= core.MAX_EXTRA ? ' disabled' : '') + '>Person hinzufügen</button>' +
+      '<button class="btn btn--primary" type="button" data-act="p-project">Projekt für die Synology anzeigen</button></div>';
+    return h;
+  }
+
+  async function ownerRender(host, reload) {
+    var box = host.querySelector('#syOwner');
+    if (!box) return;
+    if (reload && ownerOn()) {
+      try { own.people = await loadPeople(); own.error = null; }
+      catch (e) { own.error = String(e && e.message || e); }
+      own.loaded = true;
+    }
+    box.innerHTML = ownerHtml();
+    if (G.i18n) G.i18n.apply(box);
+  }
+
+  function inputError(msg) { showError(core.SyncError('input', msg), 'Fehler'); }
+  function checkMessage(e) {
+    var m = String(e && e.message || e);
+    if (/doppelt/.test(m)) return 'Ein Benutzername kommt doppelt vor (Groß- und Kleinschreibung zählt nicht).';
+    if (/Höchstens/.test(m)) return 'Es sind höchstens 8 weitere Personen möglich.';
+    return 'Ein Benutzername ist ungültig: 3 bis 32 Zeichen aus Buchstaben, Ziffern, Punkt, Strich und Unterstrich.';
+  }
+  function randomBytes(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+
+  function personSheet(host) {
+    var suggested = core.generatePassword(randomBytes);
+    u.openSheet('Person hinzufügen',
+      '<div class="stack">' +
+      '<div class="field"><label for="pName">Name</label><input class="input" id="pName" type="text" autocomplete="off"></div>' +
+      '<div class="field"><label for="pUser">Benutzername auf dem Server</label>' +
+      '<input class="input" id="pUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
+      '<div class="field"><label for="pPass">Server-Passwort der Person</label>' +
+      pw('<input class="input" id="pPass" type="text" autocomplete="off" value="' + u.esc(suggested) + '">') +
+      '<span class="field__hint">Wird automatisch erzeugt. Du kannst es ändern oder neu erzeugen.</span></div>' +
+      '<div class="note note--danger" id="pErr" hidden></div>' +
+      '<div class="btn-row" style="justify-content:flex-end"><button class="btn" type="button" data-act="p-gen">Neu erzeugen</button>' +
+      '<button class="btn btn--primary" type="button" data-act="p-ok">Hinzufügen</button></div></div>',
+      function (body) {
+        var name = body.querySelector('#pName'), user = body.querySelector('#pUser'), pass = body.querySelector('#pPass');
+        var touched = false;
+        pass.type = 'text'; // zuerst sichtbar: die Person braucht es gleich
+        body.querySelector('.pw__t').textContent = tr('Verbergen');
+        body.querySelector('.pw__t').setAttribute('aria-pressed', 'true');
+        user.addEventListener('input', function () { touched = true; });
+        name.addEventListener('input', function () { if (!touched) user.value = core.suggestUser(name.value); });
+        body.querySelector('.pw__t').onclick = function () {
+          var show = pass.type === 'password';
+          pass.type = show ? 'text' : 'password';
+          this.textContent = tr(show ? 'Verbergen' : 'Anzeigen');
+          this.setAttribute('aria-pressed', String(show));
+        };
+        body.querySelector('[data-act="p-gen"]').onclick = function () { pass.value = core.generatePassword(randomBytes); };
+        body.querySelector('[data-act="p-ok"]').onclick = async function () {
+          var err = body.querySelector('#pErr');
+          function bad(m) { err.hidden = false; err.innerHTML = u.icon('warn', 18) + '<div>' + u.esc(tr(m)) + '</div>'; if (G.i18n) G.i18n.apply(err); }
+          var n = name.value.trim(), un = user.value.trim(), pa = pass.value;
+          if (!n) return bad('Bitte einen Namen eingeben.');
+          if (!pa || pa.length < 12) return bad('Das Server-Passwort braucht mindestens 12 Zeichen.');
+          if (/\s/.test(pa)) return bad('Das Server-Passwort darf keine Leerzeichen enthalten.');
+          var next = own.people.concat([{ name: n, username: un, password: pa }]);
+          try { core.checkUsers(ownVal('user'), next); } catch (e) { return bad(checkMessage(e)); }
+          try { await savePeople(next); }
+          catch (e) { return bad('Die Liste konnte nicht gespeichert werden: ' + String(e && e.message || e)); }
+          own.people = next;
+          u.closeSheet();
+          ownerRender(host);
+        };
+      });
+  }
+
+  function projectSheet() {
+    var server = ownVal('server'), user = ownVal('user').trim(), pass = ownVal('pass');
+    if (!user || !pass) return inputError('Bitte deinen Benutzernamen und dein Server-Passwort eintragen. Sie kommen in das Projekt.');
+    var text;
+    try { text = core.compose({ username: user, password: pass, extraUsers: own.people.map(function (x) { return { username: x.username, password: x.password }; }) }); }
+    catch (e) { return inputError(checkMessage(e)); }
+    u.openSheet('Projekt für die Synology',
+      '<div class="stack">' +
+      '<div class="note note--danger">' + u.icon('warn', 18) + '<div class="small">Enthält alle Passwörter im Klartext. Nur in den Container Manager einfügen und nirgends sonst ablegen.</div></div>' +
+      '<ol class="small" style="margin:0;padding-left:20px;line-height:1.6">' +
+      '<li>Text kopieren.</li>' +
+      '<li>Synology: <b>Container Manager → Projekt</b> → das Projekt <code>g04sync</code> → <b>Aktion → Bearbeiten</b> (neu: <b>Erstellen</b>).</li>' +
+      '<li>Inhalt der <code>docker-compose.yml</code> durch den kopierten Text ersetzen und das Projekt <b>neu erstellen</b>.</li>' +
+      '<li>Danach jeder Person die Einladung schicken (Knopf „Einladung kopieren“).</li></ol>' +
+      '<pre class="own-pre" id="projText"></pre>' +
+      '<div class="btn-row" style="justify-content:flex-end"><button class="btn btn--primary" type="button" data-act="p-copy">' + u.icon('share', 16) + ' Kopieren</button></div></div>',
+      function (body) {
+        body.querySelector('#projText').textContent = text;
+        body.querySelector('[data-act="p-copy"]').onclick = async function () {
+          await u.copy(text);
+          u.toast('Kopiert', 'Das Projekt liegt in der Zwischenablage. Danach löschen.', 'ok', 5000);
+        };
+      });
+  }
+
+  function mountOwner(host) {
+    ownerRender(host, true);
+    u.on(host, 'change', '#syOwnerSw', function (e, t) {
+      try { localStorage.setItem(OWNER_FLAG, t.checked ? '1' : '0'); } catch (err) { /* egal */ }
+      ownerRender(host, true);
+    });
+    u.on(host, 'input', '#ownServer, #ownUser, #ownPass', function (e, t) {
+      own.fields[{ ownServer: 'server', ownUser: 'user', ownPass: 'pass' }[t.id]] = t.value.trim();
+    });
+    u.on(host, 'click', '[data-act="p-add"]', function () {
+      var user = ownVal('user').trim();
+      if (!core.isValidUser(user)) return inputError('Bitte zuerst deinen eigenen Benutzernamen eintragen.');
+      personSheet(host);
+    });
+    u.on(host, 'click', '[data-act="p-project"]', projectSheet);
+    u.on(host, 'click', '[data-act="p-show"]', function (e, t) {
+      var i = +t.getAttribute('data-i'); own.shown[i] = !own.shown[i]; ownerRender(host);
+    });
+    u.on(host, 'click', '[data-act="p-invite"]', async function (e, t) {
+      var x = own.people[+t.getAttribute('data-i')];
+      var server = ownVal('server');
+      if (!x) return;
+      try { if (core.normalizeUrl(server).protocol !== 'https:') throw new Error('http'); }
+      catch (err) { return inputError('Bitte die Server-Adresse für die Einladungen eintragen. Sie muss mit https beginnen.'); }
+      await u.copy(core.inviteMessage({ appUrl: appUrl(), server: server, user: x.username, password: x.password }));
+      u.toast('Einladung kopiert', 'Schick sie der Person (z. B. per WhatsApp) und lösche sie danach.', 'ok', 5000);
+    });
+    u.on(host, 'click', '[data-act="p-del"]', async function (e, t) {
+      var i = +t.getAttribute('data-i'), x = own.people[i];
+      if (!x) return;
+      var ok = await u.confirmSheet({
+        title: 'Person entfernen', ok: 'Entfernen',
+        body: '„' + u.esc(x.name) + '“ wird aus der Liste gestrichen. Der Zugang endet erst, wenn du das Projekt neu erzeugst und auf der Synology ersetzt. Ihr Ordner auf dem Server bleibt liegen, bis du ihn löschst.'
+      });
+      if (!ok) return;
+      var next = own.people.filter(function (_, k) { return k !== i; });
+      try { await savePeople(next); } catch (err) { return inputError('Die Liste konnte nicht gespeichert werden: ' + String(err && err.message || err)); }
+      own.people = next; own.shown = {};
+      ownerRender(host);
+    });
+    u.on(host, 'click', '[data-act="people-reset"]', async function () {
+      var ok = await u.confirmSheet({ title: 'Liste verwerfen', ok: 'Verwerfen', body: 'Die nicht lesbare Liste wird gelöscht. Die Personen musst du danach neu eintragen.' });
+      if (!ok) return;
+      try { localStorage.removeItem(PEOPLE_KEY); } catch (err) { /* egal */ }
+      own.people = []; own.error = null; own.loaded = true;
+      ownerRender(host);
+    });
+  }
+
   G.views.sync = {
     title: 'Cloud-Sync',
     sub: 'Eigene Synology, Ende-zu-Ende verschlüsselt',
     render: function () {
-      return ctl.connected() ? status() : form();
+      return (ctl.connected() ? status() : form()) + ownerShell();
     },
     mount: function (host) {
+      mountOwner(host);
       u.on(host, 'click', '[data-act="pw-toggle"]', function (e, t) {
         var input = t.parentNode.querySelector('input');
         var show = input.type === 'password';
@@ -471,7 +748,6 @@
     var inv = launchInvite();
     if (!inv || !G.store.state.onboarded || ctl.connected()) return;
     prefill = inv;
-    if (G.views.settings && G.views.settings.setTab) G.views.settings.setTab('sync');
-    setTimeout(function () { try { G.app.go('settings'); } catch (e) { /* egal */ } }, 600);
+    setTimeout(function () { try { G.app.go('sync'); } catch (e) { /* egal */ } }, 600);
   };
 })(G04Fit);
