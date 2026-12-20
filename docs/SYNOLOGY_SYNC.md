@@ -42,7 +42,8 @@ Hostname (derselbe wie bei G04Passwort ist möglich) und ein **eigener Port** (z
 `HTTP`, `localhost`, Port `6066`. Das vorhandene Let's-Encrypt-Zertifikat der Regel zuweisen
 (Systemsteuerung → Sicherheit → Zertifikat → Einstellungen).
 
-Test im Browser: `https://<name>:7444/__webdav__/health` zeigt `OK`.
+Test im Browser: `https://<name>:7444/` öffnen. Es erscheint eine Anmeldeabfrage (Benutzername und
+Server-Passwort). Dann läuft der Server, und die Verbindung ist verschlüsselt.
 
 ### Schritt 4 – FritzBox
 Portfreigabe für den neuen Port (z. B. TCP 7444 auf Port 7444 der Synology, IPv4 und IPv6).
@@ -151,7 +152,7 @@ Passwort eingeben, dann kommen die Daten zurück.
 
 | Meldung | Ursache |
 |---|---|
-| „Server nicht erreichbar …“ | Adresse falsch, Container läuft nicht, Reverse Proxy oder Zertifikat fehlt, Portfreigabe fehlt. Test im Browser: `https://<adresse>/__webdav__/health` zeigt `OK`. |
+| „Server nicht erreichbar …“ | Adresse falsch, Container läuft nicht, Reverse Proxy oder Zertifikat fehlt, Portfreigabe fehlt. Test im Browser: `https://<adresse>/` öffnen, es muss eine Anmeldeabfrage erscheinen. |
 | „Benutzername oder Passwort für den Server ist falsch.“ | Zugangsdaten stimmen nicht mit dem Compose-Projekt überein. |
 | „Das Sync-Passwort ist falsch.“ | Auf einem zweiten Gerät das Sync-Passwort des **ersten** Geräts eingeben. Das Server-Passwort ist ein anderes und hilft hier nicht. |
 | Ladeanzeige dreht lange | Die Passwort-Prüfung dauert auf dem Handy bis zu 30 Sekunden. |
