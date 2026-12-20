@@ -2,7 +2,8 @@
    G04Fit — Cloud-Sync: Besitzer der Synology (Personen einladen)
 
    Reine Logik ohne Oberfläche, aus G04Passwort übernommen
-   (synology_setup.dart, sync_invite.dart):
+   (synology_setup.dart, sync_invite.dart). G04Fit hat einen EIGENEN
+   Server-Container (g04fit-sync, Port 6066), unabhängig von G04Passwort:
 
    - Compose-Projekt für den Container Manager erzeugen: ein Server-Benutzer
      pro Person, jede mit eigenem Ordner (/data/users/<name>), CORS nur für
@@ -20,7 +21,7 @@
 
   var APP_ORIGIN = 'https://paulfv.github.io';
   var IMAGE = 'ghcr.io/hacdias/webdav:v6';
-  var PORT = 6065;
+  var PORT = 6066;
   var MAX_EXTRA = 8;
   var USER_RE = /^[A-Za-z0-9._-]{3,32}$/;
 
@@ -75,17 +76,17 @@
     });
     var deny = extras.length ? '            rules:\n              - path: /users/\n                permissions: none\n' : '';
     return [
-      '# Sync-Server für G04Passwort und G04Fit (Synology Container Manager > Projekt)',
+      '# G04Fit – Sync-Server (Synology Container Manager > Projekt "g04fit")',
       '# Speichert nur verschlüsselte Daten. Passwörter nicht weitergeben.',
       'services:',
-      '  g04sync:',
+      '  g04fit-sync:',
       '    image: ' + IMAGE,
-      '    container_name: g04sync',
+      '    container_name: g04fit-sync',
       '    restart: unless-stopped',
       '    ports:',
       '      - "127.0.0.1:' + PORT + ':' + PORT + '"',
       '    volumes:',
-      '      - g04sync-data:/data',
+      '      - g04fit-sync-data:/data',
       '    environment:',
       '      SYNC_USER: ' + yaml(o.username),
       '      SYNC_PASSWORD: ' + yaml(o.password),
@@ -117,7 +118,7 @@
       '        exec webdav -c "$$CFG"',
       '',
       'volumes:',
-      '  g04sync-data:',
+      '  g04fit-sync-data:',
       ''
     ].join('\n');
   }

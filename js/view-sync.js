@@ -100,9 +100,9 @@
     'Ich bin der Besitzer der Synology': 'I own the Synology',
     'Andere Personen einladen und das Projekt für den Container Manager erzeugen. Nur du brauchst das.':
       'Invite other people and create the project for Container Manager. Only you need this.',
-    'Das erzeugte Projekt ersetzt das bisherige auf der Synology.': 'The generated project replaces the existing one on the Synology.',
-    'Trage deshalb alle Personen ein, auch die, die du schon in G04Passwort angelegt hast. Wer fehlt, verliert den Zugang zum Server.':
-      'So enter all people, including those you already created in G04Passwort. Anyone missing loses access to the server.',
+    'Das erzeugte Projekt ersetzt das bisherige G04Fit-Projekt (g04fit).': 'The generated project replaces the existing G04Fit project (g04fit).',
+    'Trage deshalb alle G04Fit-Personen ein. G04Passwort hat einen eigenen Server und bleibt unberührt.':
+      'So enter all G04Fit people. G04Passwort has its own server and is not affected.',
     'Server-Adresse für die Einladungen': 'Server address for the invitations',
     'Dein Benutzername auf dem Server': 'Your user name on the server',
     'Dein Server-Passwort': 'Your server password',
@@ -348,7 +348,7 @@
       '<span class="field__hint">Fügt Adresse, Benutzername und Server-Passwort ein.</span></div>' +
       '<div class="field"><label for="syUrl">Server-Adresse</label>' +
       '<input class="input" id="syUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
-      'placeholder="https://name.myfritz.net:7443" value="' + u.esc(p.server || '') + '"></div>' +
+      'placeholder="https://name.myfritz.net:7444" value="' + u.esc(p.server || '') + '"></div>' +
       '<div class="field"><label for="syUser">Benutzername</label>' +
       '<input class="input" id="syUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + u.esc(p.user || '') + '"></div>' +
       '<div class="field"><label for="syPass">Server-Passwort</label>' +
@@ -509,7 +509,7 @@
 
   function ownVal(k) {
     var cfg = ctl.config() || {};
-    var d = { server: cfg.url || '', user: cfg.user || 'g04sync', pass: cfg.pass || '' };
+    var d = { server: cfg.url || '', user: cfg.user || 'g04fit', pass: cfg.pass || '' };
     return own.fields[k] !== undefined ? own.fields[k] : d[k];
   }
 
@@ -522,8 +522,8 @@
       '<span class="switch__track"></span><span class="switch__label"><b>Ich bin der Besitzer der Synology</b>' +
       '<span>Andere Personen einladen und das Projekt für den Container Manager erzeugen. Nur du brauchst das.</span></span></label>';
     if (!on) return h;
-    h += '<div class="note note--danger">' + u.icon('warn', 18) + '<div class="small"><b>Das erzeugte Projekt ersetzt das bisherige auf der Synology.</b> ' +
-      'Trage deshalb <b>alle</b> Personen ein, auch die, die du schon in G04Passwort angelegt hast. Wer fehlt, verliert den Zugang zum Server.</div></div>';
+    h += '<div class="note note--danger">' + u.icon('warn', 18) + '<div class="small"><b>Das erzeugte Projekt ersetzt das bisherige G04Fit-Projekt (<code>g04fit</code>).</b> ' +
+      'Trage deshalb <b>alle</b> G04Fit-Personen ein. G04Passwort hat einen eigenen Server und bleibt unberührt.</div></div>';
     if (own.error) {
       h += '<div class="note note--danger" id="syOwnerErr">' + u.icon('warn', 18) + '<div><b>' + u.esc(tr('Die Liste der eingeladenen Personen ist nicht lesbar.')) + '</b>' +
         '<p class="small" style="margin:6px 0 0">' + u.esc(tr('Der Schlüssel dieses Geräts fehlt, zum Beispiel weil die Browserdaten gelöscht wurden. Die Passwörter stehen noch im Projekt auf der Synology. Du kannst die Liste verwerfen und die Personen neu eintragen.')) + '</p>' +
@@ -532,7 +532,7 @@
       return h;
     }
     h += '<div class="field"><label for="ownServer">Server-Adresse für die Einladungen</label>' +
-      '<input class="input" id="ownServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://name.myfritz.net:7443" value="' + u.esc(ownVal('server')) + '"></div>' +
+      '<input class="input" id="ownServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://name.myfritz.net:7444" value="' + u.esc(ownVal('server')) + '"></div>' +
       '<div class="field"><label for="ownUser">Dein Benutzername auf dem Server</label>' +
       '<input class="input" id="ownUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + u.esc(ownVal('user')) + '"></div>' +
       '<div class="field"><label for="ownPass">Dein Server-Passwort</label>' +
@@ -632,7 +632,7 @@
       '<div class="note note--danger">' + u.icon('warn', 18) + '<div class="small">Enthält alle Passwörter im Klartext. Nur in den Container Manager einfügen und nirgends sonst ablegen.</div></div>' +
       '<ol class="small" style="margin:0;padding-left:20px;line-height:1.6">' +
       '<li>Text kopieren.</li>' +
-      '<li>Synology: <b>Container Manager → Projekt</b> → das Projekt <code>g04sync</code> → <b>Aktion → Bearbeiten</b> (neu: <b>Erstellen</b>).</li>' +
+      '<li>Synology: <b>Container Manager → Projekt</b> → das Projekt <code>g04fit</code> → <b>Aktion → Bearbeiten</b> (neu: <b>Erstellen</b>, Projektname <code>g04fit</code>).</li>' +
       '<li>Inhalt der <code>docker-compose.yml</code> durch den kopierten Text ersetzen und das Projekt <b>neu erstellen</b>.</li>' +
       '<li>Danach jeder Person die Einladung schicken (Knopf „Einladung kopieren“).</li></ol>' +
       '<pre class="own-pre" id="projText"></pre>' +

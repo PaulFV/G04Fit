@@ -27,8 +27,8 @@ Alte Links wie `#journey`, `#exercises`, `#profile`, `#coach`, `#reminders`, `#p
 ### Cloud-Sync über die eigene Synology
 
 Unter *Einstellungen → Cloud-Sync* gleichen mehrere Geräte Profil, Gewichtsverlauf, Avatar und
-Trainingshistorie über einen eigenen WebDAV-Server ab (z. B. Container auf der Synology, derselbe
-Server wie bei G04Passwort). Alles ist Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüssel aus einem
+Trainingshistorie über einen eigenen WebDAV-Server ab (z. B. eigener Container auf der Synology, unabhängig
+von G04Passwort). Alles ist Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüssel aus einem
 Sync-Passwort, das nie gespeichert oder gesendet wird); der Server sieht nur Chiffretext. Es gibt
 keinen Dienst von G04Fit dazwischen. Einrichtung: [docs/SYNOLOGY_SYNC.md](docs/SYNOLOGY_SYNC.md).
 Tests: `npm test` (zwei simulierte Geräte, WebDAV), Prüfung der Dateien: `npm run check`.
