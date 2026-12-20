@@ -5,7 +5,7 @@
    eigenen Programmdateien zwischengespeichert. Der optionale
    Push-Dienst wird nur nach ausdrücklicher Einwilligung verwendet.
    ============================================================ */
-var CACHE = 'g04fit-v2.9.0';
+var CACHE = 'g04fit-v2.9.2';
 
 var ASSETS = [
   './',
@@ -61,6 +61,7 @@ var ASSETS = [
   './js/reminders.js',
   './js/sync-core.js',
   './js/sync-store.js',
+  './js/sync-owner.js',
   './js/view-sync.js',
   './js/view-dashboard.js',
   './js/view-journey.js',
