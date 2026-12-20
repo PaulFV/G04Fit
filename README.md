@@ -24,6 +24,15 @@ Die App hat vier Reiter in der unteren Leiste (am Desktop in der Seitenleiste):
 Alte Links wie `#journey`, `#exercises`, `#profile`, `#coach`, `#reminders`, `#privacy` oder
 `#feedback` funktionieren weiter und öffnen den passenden Reiter.
 
+### Cloud-Sync über die eigene Synology
+
+Unter *Einstellungen → Cloud-Sync* gleichen mehrere Geräte Profil, Gewichtsverlauf, Avatar und
+Trainingshistorie über einen eigenen WebDAV-Server ab (z. B. Container auf der Synology, derselbe
+Server wie bei G04Passwort). Alles ist Ende-zu-Ende verschlüsselt (AES-256-GCM, Schlüssel aus einem
+Sync-Passwort, das nie gespeichert oder gesendet wird); der Server sieht nur Chiffretext. Es gibt
+keinen Dienst von G04Fit dazwischen. Einrichtung: [docs/SYNOLOGY_SYNC.md](docs/SYNOLOGY_SYNC.md).
+Tests: `npm test` (zwei simulierte Geräte, WebDAV), Prüfung der Dateien: `npm run check`.
+
 ### Start-Animation
 
 Beim Öffnen der App erscheint die Anatomie-Figur aus den Übungen von Kopf bis Oberschenkel:

@@ -89,7 +89,23 @@ eine zufällige Geräte-ID, die Web-Push-Anmeldung, Trainingstage, Erinnerungsze
 Sprache an den konfigurierten G04Fit-Push-Dienst auf Cloudflare übertragen. Name, Foto, Profil
 und Trainingsverlauf werden nicht übertragen. Beim Widerruf wird der Zeitplan gelöscht.
 
-## 9. Rechte der betroffenen Person
+## 9. Cloud-Sync über den eigenen Server
+
+Nur wenn der Cloud-Sync eingeschaltet wird (eigene Einwilligung), überträgt G04Fit die Bereiche,
+in die eingewilligt wurde (Profil und Einstellungen, Gewichtsverlauf, Trainings-Avatar,
+Trainingshistorie, Level und XP), verschlüsselt an einen WebDAV-Server, den die Nutzerin oder der
+Nutzer selbst betreibt, zum Beispiel auf einer eigenen Synology. Die Verschlüsselung (AES-256-GCM)
+findet auf dem Gerät statt. Der Schlüssel entsteht aus dem Sync-Passwort, das weder gespeichert
+noch an den Server gesendet wird. Der Server und alle, die ihn betreiben oder mitlesen, sehen nur
+Chiffretext, Dateigrößen und Änderungszeitpunkte. Es gibt keinen Dienst von G04Fit dazwischen und
+keine Weitergabe an Dritte. Server-Adresse, Benutzername, Server-Passwort und Sync-Schlüssel liegen
+im lokalen Speicher des Browsers (wie Profil und Historie, unverschlüsselt). Nicht übertragen
+werden die laufende Einheit, Erinnerungen und die Push-Anmeldung. Beim Widerruf oder Trennen endet
+der Abgleich auf dem Gerät; die Daten auf dem eigenen Server werden dort selbst gelöscht.
+Rechtsgrundlage ist die Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Einrichtung:
+[SYNOLOGY_SYNC.md](SYNOLOGY_SYNC.md).
+
+## 10. Rechte der betroffenen Person
 
 * **Auskunft (Art. 15):** Alle gespeicherten Daten sind in der App einsehbar.
 * **Datenübertragbarkeit (Art. 20):** Export als JSON-Datei unter *Datenschutz*.
@@ -98,14 +114,14 @@ und Trainingsverlauf werden nicht übertragen. Beim Widerruf wird der Zeitplan g
   widerrufbar. Ein Widerruf löscht die betroffenen Daten in G04Fit unmittelbar.
 * **Berichtigung, Einschränkung, Widerspruch (Art. 16, 18, 21):** bestehen unabhängig davon.
 
-## 10. Keine medizinische Beratung
+## 11. Keine medizinische Beratung
 
 G04Fit ist **kein Medizinprodukt**. Kennzahlen wie Kraft, Ausdauer, Explosivität, Konstanz und
 Erholung sind ein spielerisches Profil aus den Trainingsdaten und **ausdrücklich keine
 medizinischen Werte**. Bei Beschwerden, Vorerkrankungen oder nach Verletzungen ist ärztlicher
 Rat einzuholen.
 
-## 11. Offene Punkte vor einer Veröffentlichung
+## 12. Offene Punkte vor einer Veröffentlichung
 
 - [x] Verantwortlichen mit Anschrift eintragen
 - [x] Kontakt-E-Mail und Datenschutz-Kontakt eintragen

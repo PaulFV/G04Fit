@@ -14,6 +14,7 @@
     coach: 'Coach',
     reminders: 'Erinnerungen',
     privacy: 'Datenschutz & Sicherung',
+    sync: 'Cloud-Sync',
     feedback: 'Feedback & Ideen'
   };
   var tab = 'home';

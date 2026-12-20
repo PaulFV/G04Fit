@@ -309,6 +309,9 @@
 
     if (G.store.hasConsent('push')) G.reminders.start();
 
+    // Cloud-Sync über die eigene Synology (nur mit Einwilligung und Einrichtung)
+    if (G.syncCtl) { G.syncCtl.boot(); G.syncCtl.openFromLink(); }
+
     // Hinweis, falls der Browser nichts speichern darf
     if (!G.store.storageOk) {
       u.toast('Kein lokaler Speicher', 'Der Browser blockiert Website-Daten. G04Fit vergisst alles beim Schließen.', 'warn', 7000);

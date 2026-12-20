@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web-App prüfen und testen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dateien, Service Worker und Syntax prüfen
+        run: node tools/check-assets.cjs
+      - name: Tests (Sync mit zwei simulierten Geräten, WebDAV)
+        run: node --test test/*.test.js

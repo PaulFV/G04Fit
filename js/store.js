@@ -36,6 +36,7 @@
         history: false,
         ai: false,
         push: false,
+        sync: false,                 // Cloud-Sync über die eigene Synology
         decidedAt: null
       },
 
@@ -221,6 +222,7 @@
         removeRaw(KEY);
         G.u.toast('Profil nicht mehr gespeichert', 'Deine Daten bleiben nur bis zum Schließen erhalten.', 'warn');
       }
+      if (key === 'sync' && G.syncCtl) G.syncCtl.disconnect();
       if (key === 'history') {
         state.history = [];
         state.records = {};
