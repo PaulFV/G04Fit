@@ -96,6 +96,8 @@
     'Die Daten auf dem Server gehören zu einem anderen Sync-Passwort. Bitte die Synchronisation neu einrichten.':
       'The data on the server belongs to a different sync password. Please set up synchronisation again.',
     'Technische Details': 'Technical details',
+    'Anzeigen': 'Show',
+    'Verbergen': 'Hide',
 
     /* Datenschutz & Sicherung */
     'Cloud-Sync über die eigene Synology': 'Cloud sync via your own Synology',
@@ -290,6 +292,12 @@
 
   var prefill = null;
 
+  /** Passwortfeld mit Knopf „Anzeigen / Verbergen“. */
+  function pw(input) {
+    return '<span class="pw">' + input +
+      '<button type="button" class="pw__t" data-act="pw-toggle" aria-pressed="false">Anzeigen</button></span>';
+  }
+
   function form() {
     var p = prefill || launchInvite() || {};
     return '<div class="card stack">' +
@@ -305,12 +313,12 @@
       '<div class="field"><label for="syUser">Benutzername</label>' +
       '<input class="input" id="syUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + u.esc(p.user || '') + '"></div>' +
       '<div class="field"><label for="syPass">Server-Passwort</label>' +
-      '<input class="input" id="syPass" type="password" autocomplete="off" value="' + u.esc(p.password || '') + '">' +
+      pw('<input class="input" id="syPass" type="password" autocomplete="off" value="' + u.esc(p.password || '') + '">') +
       '<span class="field__hint">Zugang zum Server. Das ist nicht das Sync-Passwort.</span></div>' +
       '<div class="field"><label for="syKey">Sync-Passwort</label>' +
-      '<input class="input" id="syKey" type="password" autocomplete="new-password"></div>' +
+      pw('<input class="input" id="syKey" type="password" autocomplete="new-password">') + '</div>' +
       '<div class="field"><label for="syKey2">Wiederholen (nur beim ersten Gerät)</label>' +
-      '<input class="input" id="syKey2" type="password" autocomplete="new-password">' +
+      pw('<input class="input" id="syKey2" type="password" autocomplete="new-password">') +
       '<span class="field__hint">Das Sync-Passwort verschlüsselt deine Daten und wird nirgends gespeichert. Auf dem ersten Gerät legst du es fest, ' +
       'auf jedem weiteren gibst du dasselbe ein. Geht es verloren, sind die Daten auf dem Server nicht mehr lesbar.</span></div>' +
       '<div class="note note--neon">' + u.icon('info', 18) + '<div class="small">Auf dem iPhone sind Safari und die App vom Home-Bildschirm getrennt: ' +
@@ -418,6 +426,13 @@
       return ctl.connected() ? status() : form();
     },
     mount: function (host) {
+      u.on(host, 'click', '[data-act="pw-toggle"]', function (e, t) {
+        var input = t.parentNode.querySelector('input');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        t.setAttribute('aria-pressed', String(show));
+        t.textContent = tr(show ? 'Verbergen' : 'Anzeigen');
+      });
       u.on(host, 'click', '[data-act="connect"]', function () { doConnect(host); });
       u.on(host, 'input', '#syInvite', function (e, t) {
         var inv = parseInvite(t.value);
