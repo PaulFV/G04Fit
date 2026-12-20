@@ -204,6 +204,10 @@
 [data-block]:focus-within .set-row.is-next-set,
 [data-block]:focus-within .set-row.is-next-set .set-check{animation:none}
 [data-block]:focus-within .set-row.is-next-set{background:rgba(61,255,158,.08)}
+/* Solange ein Feld der laufenden Einheit Fokus hat, ruht jede Animation: Safari
+   auf dem iPhone verrechnet das Aufklappen der Tastatur sonst mit dem ständigen
+   Neuzeichnen (Fenster springt, Cursor verschwindet). */
+.is-editing [data-block],.is-editing .set-row,.is-editing .set-check,.is-editing .btn--blink{animation:none!important}
 /* Notiz zur Einheit: ausklappbar */
 .note-card__toggle{width:100%;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .note-card__toggle h3{margin:0}
