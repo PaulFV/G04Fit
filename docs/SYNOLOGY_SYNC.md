@@ -13,30 +13,50 @@ Gewichtsverlauf, Avatar und Trainingshistorie über deine Synology ab, zu Hause 
   Zugang zum WebDAV-Server. Das Sync-Passwort ist **nicht** das Server-Passwort.
 - Von außen erreichbar ist nur der Sync-Dienst über HTTPS, nicht die DSM-Oberfläche.
 
-## Voraussetzung: der Server von G04Passwort
+## Der Server: ein eigener Container für G04Fit
 
-G04Fit nutzt **denselben Server wie G04Passwort**: kein neuer Container. Läuft dort schon der
-Sync-Dienst (Container `g04sync`, Image `ghcr.io/hacdias/webdav:v6`, Reverse Proxy mit HTTPS),
-brauchst du an der Synology **nichts** zu ändern:
+G04Fit hat einen **eigenen Sync-Server**, unabhängig von G04Passwort. Beide laufen als getrennte
+Container auf derselben Synology, mit eigenen Benutzern, eigenem Volume und eigener Adresse. Eine
+Änderung bei G04Passwort berührt G04Fit nicht und umgekehrt.
 
-- G04Fit läuft unter demselben Ursprung wie G04Passwort (`https://paulfv.github.io`), den das
-  Projekt per CORS schon freigibt.
-- G04Fit legt seine Daten im Ordner `G04Fit/` ab, neben `G04Passwort/` im Ordner desselben
-  Benutzers.
+| | G04Passwort | G04Fit |
+|---|---|---|
+| Projekt / Container | `g04sync` | `g04fit` / `g04fit-sync` |
+| Port im Container (nur lokal) | 6065 | **6066** |
+| Volume | `g04sync-data` | `g04fit-sync-data` |
+| Außenport (Beispiel) | 7443 | **7444** |
 
-Ist der Server noch nicht eingerichtet, folge der Anleitung `docs/SYNOLOGY_SYNC.md` von
-G04Passwort (DDNS, Container, Reverse Proxy, Portfreigabe). Das Synology-Paket „WebDAV Server“
-funktioniert **nicht**, weil es die CORS-Vorabanfrage des Browsers nicht beantwortet.
+### Schritt 1 – Projekt erzeugen
+In G04Fit: **Einstellungen → Cloud-Sync → „Ich bin der Besitzer der Synology“**. Benutzername (z. B.
+`g04fit`) und ein langes **Server-Passwort** eintragen (nicht das Sync-Passwort), optional Personen
+hinzufügen, dann **Projekt für die Synology anzeigen → Kopieren**.
 
-Läuft G04Fit unter einem anderen Ursprung (z. B. eine eigene Domain), muss dieser im Compose-Projekt
-bei `SYNC_ORIGIN` (und `allowed_origins`) ergänzt werden.
+### Schritt 2 – Container Manager
+**Container Manager → Projekt → Erstellen:** Projektname `g04fit`, Pfad z. B. `/docker/g04fit`,
+Quelle **„docker-compose.yml erstellen“**, kopierten Text einfügen, **Weiter → Fertig**. Der
+Container lauscht nur auf der Synology (`127.0.0.1:6066`).
+
+### Schritt 3 – HTTPS über den Reverse Proxy
+**Systemsteuerung → Anmeldeportal → Erweitert → Reverse Proxy → Erstellen:** Quelle `HTTPS`, dein
+Hostname (derselbe wie bei G04Passwort ist möglich) und ein **eigener Port** (z. B. `7444`), Ziel
+`HTTP`, `localhost`, Port `6066`. Das vorhandene Let's-Encrypt-Zertifikat der Regel zuweisen
+(Systemsteuerung → Sicherheit → Zertifikat → Einstellungen).
+
+Test im Browser: `https://<name>:7444/__webdav__/health` zeigt `OK`.
+
+### Schritt 4 – FritzBox
+Portfreigabe für den neuen Port (z. B. TCP 7444 auf Port 7444 der Synology, IPv4 und IPv6).
+
+Das Synology-Paket „WebDAV Server“ funktioniert **nicht**, weil es die CORS-Vorabanfrage des Browsers
+nicht beantwortet. Läuft G04Fit unter einem anderen Ursprung als `https://paulfv.github.io` (z. B.
+eigene Domain), muss er im Compose-Projekt bei `SYNC_ORIGIN` ergänzt werden.
 
 ## Erstes Gerät verbinden
 
 1. In G04Fit: **Einstellungen → Datenschutz & Sicherung** und mindestens
    *Profil, Foto & Einstellungen speichern* oder *Trainingshistorie & Rekorde* einschalten.
 2. **Einstellungen → Cloud-Sync**.
-3. Server-Adresse (z. B. `https://<name>.myfritz.net:7443`), Benutzername und Server-Passwort
+3. Server-Adresse (z. B. `https://<name>.myfritz.net:7444`), Benutzername und Server-Passwort
    eintragen, ein **Sync-Passwort** (mindestens 8 Zeichen) festlegen und wiederholen.
 4. **Verbinden**. Die Passwort-Prüfung kann auf dem Handy bis zu 30 Sekunden dauern. Bitte nicht
    abbrechen. Beim ersten Mal willigst du in den Cloud-Sync ein.
@@ -73,7 +93,7 @@ Daten der anderen nicht lesen (sie sind mit deren Sync-Passwort verschlüsselt).
    eintragen (bei verbundenem Gerät sind sie schon ausgefüllt).
 3. **Person hinzufügen:** Name eingeben. Benutzername und ein langes Server-Passwort erzeugt die App
    (änderbar). Höchstens 8 weitere Personen.
-4. **Projekt für die Synology anzeigen → Kopieren.** Im Container Manager beim Projekt `g04sync`
+4. **Projekt für die Synology anzeigen → Kopieren.** Im Container Manager beim Projekt `g04fit`
    die `docker-compose.yml` durch den Text ersetzen (Projekt → Aktion → Bearbeiten) und neu
    erstellen.
 5. Bei jeder Person **Einladung kopieren** und ihr schicken (z. B. per WhatsApp). Die Nachricht
@@ -81,11 +101,11 @@ Daten der anderen nicht lesen (sie sind mit deren Sync-Passwort verschlüsselt).
    Passwort steht nicht im Link, damit es nicht im Browserverlauf landet. Danach die Nachricht
    löschen.
 
-> **Wichtig: Das Projekt ersetzt das bisherige.** Trage deshalb **alle** Personen ein, auch die,
-> die du schon in G04Passwort angelegt hast, mit ihrem bisherigen Server-Passwort. Wer im neuen
-> Projekt fehlt, verliert den Zugang zum Server. Der Hauptbenutzer bleibt im Wurzelordner des
-> Volumes, jede weitere Person bekommt `/data/users/<name>`; der Hauptbenutzer hat auf `/users/`
-> keinen Zugriff. Das erzeugte Projekt ist dasselbe wie bei G04Passwort.
+> **Wichtig: Das Projekt ersetzt das bisherige G04Fit-Projekt.** Trage deshalb **alle** G04Fit-
+> Personen ein. Wer im neuen Projekt fehlt, verliert den Zugang zum G04Fit-Server. G04Passwort ist
+> davon nicht betroffen, denn es hat einen eigenen Server. Der Hauptbenutzer bleibt im Wurzelordner
+> des Volumes, jede weitere Person bekommt `/data/users/<name>`; der Hauptbenutzer hat auf `/users/`
+> keinen Zugriff.
 
 **Die eingeladene Person** öffnet den Link (oder fügt die ganze Nachricht unter *Cloud-Sync →
 Einladung einfügen* ein). Adresse, Benutzername und Server-Passwort sind danach ausgefüllt. Sie legt
@@ -143,7 +163,7 @@ das Paket **Container Manager** einmal stoppen und neu starten, danach beim Proj
 **Bereinigen** ausführen.
 
 **Port 443 belegt?** Die FritzBox belegt Port 443 oft mit ihrem Fernzugriff. Nimm einen anderen
-Außenport (z. B. 7443) und gib ihn in der Server-Adresse an: `https://<name>.myfritz.net:7443`.
+Außenport (z. B. 7444) und gib ihn in der Server-Adresse an: `https://<name>.myfritz.net:7444`.
 
 ## Datenformat (für Interessierte)
 
