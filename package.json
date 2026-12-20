@@ -1,0 +1,11 @@
+{
+  "name": "g04fit",
+  "version": "2.9.0",
+  "private": true,
+  "description": "G04Fit – Trainingsplaner (Web-App). Dieses package.json dient nur den Tests und Prüfungen.",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node tools/check-assets.cjs"
+  }
+}

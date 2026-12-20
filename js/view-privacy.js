@@ -30,6 +30,12 @@
       data: 'Trainingshistorie, Rekorde, Pausen zwischen Einheiten'
     },
     {
+      k: 'sync', t: 'Cloud-Sync über die eigene Synology',
+      d: 'Profil, Gewichtsverlauf und Trainingshistorie (soweit du oben eingewilligt hast) werden Ende-zu-Ende verschlüsselt ' +
+        'auf deinen eigenen Server übertragen und mit deinen anderen Geräten abgeglichen. Einen Dienst von G04Fit gibt es dabei nicht.',
+      data: 'Verschlüsselte Daten auf deinem Server; Server-Zugang und Sync-Schlüssel auf diesem Gerät'
+    },
+    {
       k: 'push', t: 'Erinnerungen & Benachrichtigungen',
       d: 'G04Fit erinnert an geplante Einheiten und meldet sich nach längeren Pausen. ' +
         'Systembenachrichtigungen benötigen zusätzlich die Erlaubnis des Browsers.',
@@ -103,6 +109,17 @@
       'einen KI-Dienst gesendet. Die Regeln (Wiederholungsbereiche, Gewichtsschritte, Pausenlängen, ' +
       'Wiedereinstieg) sind in der App dokumentiert. Sollte in einer späteren Version ein externer ' +
       'KI-Dienst hinzukommen, ist dafür eine gesonderte Einwilligung nötig.'],
+    ['Cloud-Sync über die eigene Synology',
+      'Wenn du den Cloud-Sync einschaltest (eigene Einwilligung), überträgt G04Fit die Bereiche, in die du eingewilligt hast ' +
+      '(Profil und Einstellungen, Gewichtsverlauf, Trainings-Avatar, Trainingshistorie, Level und XP), verschlüsselt an den ' +
+      'WebDAV-Server, den du selbst betreibst, zum Beispiel auf deiner Synology. Die Verschlüsselung (AES-256-GCM) findet auf ' +
+      'deinem Gerät statt; der Schlüssel entsteht aus deinem Sync-Passwort, das weder gespeichert noch an den Server gesendet wird. ' +
+      'Der Server und alle, die ihn betreiben oder mitlesen, sehen nur Chiffretext, Dateigrößen und Änderungszeitpunkte. ' +
+      'Es gibt keinen Dienst von G04Fit dazwischen und keine Weitergabe an Dritte. Server-Adresse, Benutzername, Server-Passwort ' +
+      'und der Sync-Schlüssel liegen im lokalen Speicher dieses Browsers (wie Profil und Historie, ebenfalls unverschlüsselt). ' +
+      'Nicht übertragen werden die laufende Einheit, Erinnerungen und die Push-Anmeldung. Beim Widerruf der Einwilligung oder ' +
+      'beim Trennen endet der Abgleich auf diesem Gerät; die Daten auf deinem Server löschst du dort selbst (Ordner G04Fit). ' +
+      'Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).'],
     ['Benachrichtigungen',
       'Nach deiner Einwilligung werden eine zufällige Geräte-ID, die technische Web-Push-Anmeldung, ' +
       'Trainingstage, Erinnerungszeit und Zeitzone an den G04Fit Push-Dienst auf Cloudflare übertragen. ' +

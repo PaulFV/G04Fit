@@ -513,6 +513,7 @@
         secTile('install')]) +
       group('Daten & Hilfe', 'privacy', [
         st ? st('privacy', 'green', 'privacy', 'Datenschutz & Sicherung') : '',
+        st ? st('sync', 'cyan', 'refresh', 'Cloud-Sync') : '',
         st ? st('feedback', 'gold', 'share', 'Feedback & Ideen') : '']);
   }
 
