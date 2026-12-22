@@ -1,9 +1,10 @@
 /* ============================================================
    G04Fit — Breitbild (PC)
-   Greift erst ab 1100 px. Handy und Tablet bleiben unverändert.
+   Greift ab 1000 px (PC und Tablet quer). Handy und Tablet hoch bleiben unverändert.
    Wird nach allen anderen Dateien (außer light.css) geladen.
    ============================================================ */
-@media (min-width:1100px){
+/* Laufende Einheit schon ab 1000 px: so bekommt auch ein iPad im Querformat (1024) zwei Spalten */
+@media (min-width:1000px){
 
   /* ---------- Laufende Einheit: Übungen in zwei Spalten ---------- */
   .view.stack.session-view{
@@ -18,6 +19,17 @@
   .session-view #sessHero .btn-row .btn{flex:0 0 auto;min-width:160px}
   .session-view .btn--finish,
   .session-view .btn--add-ex{justify-self:center;width:100%;max-width:520px}
+  /* Angaben nebeneinander halten; reicht der Platz nicht, rutschen die Knöpfe darunter */
+  .session-view #sessHero > .row > div:not(.btn-row):not(.ring-wrap){min-width:300px !important}
+
+  /* Schmale Karten (iPad quer): Schrift passt sich an, Text bricht um statt abzuschneiden */
+  .dashboard-view .dash-quick .dash-q{padding-left:12px;padding-right:12px}
+  .dashboard-view .dash-q__v{font-size:clamp(14px,1.3vw,18px)}
+  .dashboard-view .dash-q__s{white-space:normal}
+  .workout-preview__week-main b,.workout-preview__week-main span{white-space:normal}
+}
+
+@media (min-width:1100px){
 
   /* ---------- Training: flacheres Bild, normale Reiter ---------- */
   .workout-tabs-view{width:100%;max-width:1280px;margin-inline:auto}
@@ -25,21 +37,25 @@
   .workout-tabs-view .workout-preview__hero{min-height:0;padding-top:26px;padding-bottom:26px}
   .workout-tabs-view .workout-preview__title{font-size:40px}
 
-  /* ---------- Dashboard: größer, nutzt die Höhe ---------- */
-  .dashboard-view.stack{max-width:1360px}
-  .dashboard-week{padding:20px 22px}
-  .dashboard-week-cell{min-height:112px}
-  .dashboard-week-cell > span{font-size:22px}
-  .dashboard-stats--row .dashboard-stat{padding:28px 8px}
-  .dashboard-stats--row .dashboard-stat__art{width:46px;height:46px}
-  .dashboard-stats--row .dashboard-stat__v{font-size:32px}
-  .dashboard-stats--row .dashboard-stat__k{font-size:11px}
-  .dash-q{min-height:160px;padding:20px 14px;gap:8px}
-  .dash-q__v{font-size:18px}
-  .dash-q__h,.dash-q__s{font-size:13px}
-
   /* ---------- Formulare und Hinweis-Seiten: angenehme Breite ---------- */
   .settings-view:not(.settings-home){width:100%;max-width:820px;margin-inline:auto}
   .progress-view--locked{width:100%;max-width:820px;margin-inline:auto}
   .progress-view--locked > .note{max-width:none}
+}
+
+/* ---------- Dashboard am PC: alle Kacheln untereinander ----------
+   Ab 981 px setzt dashboard-preview.css zwei Spalten; hier wieder eine, mittig. */
+@media (min-width:981px){
+  .dashboard-view.stack{display:flex;flex-direction:column;width:100%;max-width:880px;margin-inline:auto;gap:14px}
+  .dashboard-view > .dashboard-hero{min-height:300px}
+  .dashboard-week{padding:18px 20px}
+  .dashboard-week-cell{min-height:84px}
+  .dashboard-week-cell > span{font-size:20px}
+  .dashboard-stats--row .dashboard-stat{padding:16px 8px}
+  .dashboard-stats--row .dashboard-stat__art{width:40px;height:40px}
+  .dashboard-stats--row .dashboard-stat__v{font-size:28px}
+  .dashboard-stats--row .dashboard-stat__k{font-size:11px}
+  .dashboard-view .dash-quick .dash-q{min-height:112px;padding:16px 18px}
+  .dashboard-view .dash-q__v{font-size:20px}
+  .dash-q__h,.dash-q__s{font-size:13px}
 }
