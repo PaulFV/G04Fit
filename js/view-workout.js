@@ -855,7 +855,7 @@
     var vol = u.sum(sess.exercises, function (b) { return u.volume(b.sets); });
     var pct = allSets ? doneSets / allSets : 0;
 
-    return '<div class="view stack">' +
+    return '<div class="view stack session-view">' +
       '<div class="card card--hero card--hl" id="sessHero">' +
       '<div class="row row--wrap" style="gap:18px">' +
       G.charts.ring(pct, { size: 96, stroke: 9, value: doneSets + '/' + allSets, label: 'Sätze' }) +
