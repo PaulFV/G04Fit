@@ -462,6 +462,29 @@
   /* ------------------------------------------------------------
      Kein Training aktiv: Auswahl anzeigen
      ------------------------------------------------------------ */
+  /** Knopf „Letztes Training wiederholen“ ('' ohne gespeichertes Training) */
+  function repeatButton(attr) {
+    var last = G.store.hasConsent('history') ? G.planner.lastFinished() : null;
+    if (!last) return '';
+    var n = (last.exercises || []).filter(function (b) { return G.ex.byId(b.exId); }).length;
+    var dur = u.sessionDuration(last);
+    return '<button type="button" class="btn btn--block workout-preview__repeat" ' + attr + '>' +
+      u.icon('refresh', 17) + '<span class="workout-preview__repeat-copy"><b>Letztes Training wiederholen</b>' +
+      '<span>' + u.esc(last.title) + ' · ' + u.esc(u.fmtDateShort(last.day)) + ' · ' + n + ' Übungen' +
+      (dur ? ' · ' + u.fmtDuration(dur) : '') + '</span></span></button>';
+  }
+
+  function repeatLast() {
+    var prev = G.planner.lastFinished();
+    if (!prev) return;
+    restDialog(prev.title, function () {
+      G.store.state.session = G.planner.buildRepeatSession(prev);
+      G.store.commit('session-start');
+      u.toast('Los geht’s', prev.title + ' wird wiederholt.', 'ok');
+      G.app.go('workout');
+    });
+  }
+
   function planPreview() {
     var s = G.store.state;
     var plan = G.planner.todayPlan();
@@ -469,16 +492,7 @@
     var show = plan || next;
     var isToday = !!plan;
 
-    var lastSess = G.store.hasConsent('history') ? G.planner.lastFinished() : null;
-    var repeatBtn = '';
-    if (lastSess) {
-      var nEx = (lastSess.exercises || []).filter(function (b) { return G.ex.byId(b.exId); }).length;
-      var dur = u.sessionDuration(lastSess);
-      repeatBtn = '<button class="btn btn--block workout-preview__repeat" data-act="repeat-last">' +
-        u.icon('refresh', 17) + '<span class="workout-preview__repeat-copy"><b>Letztes Training wiederholen</b>' +
-        '<span>' + u.esc(lastSess.title) + ' · ' + u.esc(u.fmtDateShort(lastSess.day)) + ' · ' + nEx + ' Übungen' +
-        (dur ? ' · ' + u.fmtDuration(dur) : '') + '</span></span></button>';
-    }
+    var repeatBtn = repeatButton('data-act="repeat-last"');
 
     var head = '<section class="workout-preview__hero card card--hero">' +
       '<div class="workout-preview__hero-copy">' +
@@ -1073,6 +1087,7 @@
       '<button class="quick-own" type="button" data-quick="custom">' + u.icon('exercises', 22) +
       '<span><b>Übungen selbst auswählen</b><span>Aus allen ' + G.EXERCISES.length + ' Übungen frei zusammenstellen</span></span>' +
       u.icon('chevron', 18) + '</button>' +
+      repeatButton('data-quick="repeat"') +
       '<p class="muted small quick-lead">Oder eine Muskelgruppe – der Coach schlägt Übungen vor, du kannst sie vor dem Start ändern.</p>' +
       '<div class="quick-grid">' + tiles + '</div>',
       function (body) {
@@ -1081,6 +1096,7 @@
           if (!t) return;
           var key = t.getAttribute('data-quick');
           u.closeSheet();
+          if (key === 'repeat') { setTimeout(repeatLast, 60); return; }
           if (key === 'custom') { setTimeout(function () { startCustom([], 'all'); }, 60); return; }
           // Vorschlag des Coaches vorausgewählt, Liste auf die Gruppe gefiltert —
           // hinzufügen, abwählen, dann „Training starten“
@@ -1361,16 +1377,7 @@
         }
       }, signal);
 
-      u.on(host, 'click', '[data-act="repeat-last"]', function () {
-        var prev = G.planner.lastFinished();
-        if (!prev) return;
-        restDialog(prev.title, function () {
-          s.session = G.planner.buildRepeatSession(prev);
-          G.store.commit('session-start');
-          u.toast('Los geht’s', prev.title + ' wird wiederholt.', 'ok');
-          G.app.rerender();
-        });
-      }, signal);
+      u.on(host, 'click', '[data-act="repeat-last"]', repeatLast, signal);
 
       if (!s.session) { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } return; }
       startClock();
