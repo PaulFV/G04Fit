@@ -268,6 +268,7 @@
 .quick-own b{font-size:15.5px}
 .quick-own span span{font-size:12px;color:var(--tx-2)}
 .quick-own:active{transform:scale(.99)}
+.quick-own + .workout-preview__repeat{margin:0 0 14px}
 .picker__search{margin-bottom:2px}
 .picker__tabs{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:0;background:none;border:0}
 .picker__tabs .tabs__b{flex:0 0 auto;min-height:36px;padding:6px 11px;border-radius:11px;font-size:13px;border:1px solid var(--glass-br);background:var(--glass-bg);display:inline-flex;align-items:center;gap:5px}
