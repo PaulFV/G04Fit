@@ -45,13 +45,16 @@ test('Wiederholen übernimmt Übungen, Sätze, Gewichte und Wiederholungen unver
   assert.equal(s.reentry, null);
 });
 
-test('Dips und Liegestütze laufen mit Eigengewicht', () => {
+test('Dips, Liegestütze und Klimmzüge laufen mit Eigengewicht', () => {
   const G = load();
-  for (const id of ['pushup', 'dip-chest', 'dip-heavy', 'bench-dip-triceps']) {
+  for (const id of ['pushup', 'dip-chest', 'dip-heavy', 'bench-dip-triceps', 'pullup', 'pullup-assisted',
+    'pullup-close-overhand', 'pullup-close-underhand', 'pullup-wide-overhand']) {
     assert.equal(G.ex.ownWeight(G.ex.byId(id)), true, id);
     assert.equal(G.coach.suggestNext(id).weight, 0, id);
   }
-  assert.equal(G.ex.ownWeight(G.ex.byId('bench-bb')), false);
+  for (const id of ['bench-bb', 'pullup-wide-weighted', 'pullup-machine-kneeling', 'pullover']) {
+    assert.equal(G.ex.ownWeight(G.ex.byId(id)), false, id);
+  }
   G.store.lastSessionFor = () => ({ session: {}, block: { sets: [{ weight: 20, reps: 8, done: true }] } });
   assert.equal(G.coach.suggestNext('dip-chest').weight, 0);
   const s = G.planner.buildRepeatSession({ exercises: [{ exId: 'dip-chest', sets: [{ weight: 20, reps: 8 }] }] });
