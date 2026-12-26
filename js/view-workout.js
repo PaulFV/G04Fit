@@ -577,7 +577,7 @@
      ------------------------------------------------------------ */
   /** Liegestütze: kein Gewichtsfeld, stattdessen steht das eigene Körpergewicht
       (Profil) da — es wird nur angezeigt, nicht eingegeben. */
-  function ownWeightOnly(ex) { return /^pushup/.test(ex.id); }
+  function ownWeightOnly(ex) { return G.ex.ownWeight(ex); }
   function ownWeightCell() {
     var bw = G.store.state.profile.weight;
     return '<div class="input-suffix"><input class="input" type="text" readonly tabindex="-1" value="' +
