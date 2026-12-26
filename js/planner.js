@@ -297,25 +297,31 @@
     return best;
   }
 
-  /** Neue Einheit mit denselben Übungen und derselben Satzzahl wie `prev`.
-      Gewichte/Wiederholungen kommen wie immer vom Coach (Progression). */
+  /** „Letztes Training wiederholen“: dieselben Übungen und Sätze mit genau den
+      Gewichten und Wiederholungen von damals — ohne Coach-Vorschlag und ohne
+      Wiedereinstiegs-Abschlag. Nur die Haken sind wieder offen. */
   function buildRepeatSession(prev) {
-    var seen = {}, ids = [], counts = {};
-    (prev.exercises || []).forEach(function (b) {
-      if (!G.ex.byId(b.exId) || seen[b.exId]) return;
-      seen[b.exId] = 1;
-      ids.push(b.exId);
-      counts[b.exId] = Math.max(1, (b.sets || []).filter(function (x) { return x.done; }).length || (b.sets || []).length);
-    });
-    var sess = buildCustomSession(ids, prev.title || 'Freies Training');
-    sess.exercises.forEach(function (b) {
-      var want = counts[b.exId];
-      if (!want || !b.sets.length) return;
-      while (b.sets.length > want) b.sets.pop();
-      while (b.sets.length < want) {
-        var last = b.sets[b.sets.length - 1];
-        b.sets.push({ weight: last.weight, reps: last.reps, targetReps: last.targetReps.slice(), done: false, rpe: null });
-      }
+    var blocks = (prev.exercises || []).filter(function (b) { return G.ex.byId(b.exId); });
+    var sess = buildCustomSession(blocks.map(function (b) { return b.exId; }), prev.title || 'Freies Training');
+    sess.reentry = null;
+    sess.exercises = blocks.map(function (b) {
+      var ex = G.ex.byId(b.exId);
+      return {
+        exId: b.exId,
+        rest: b.rest,
+        hint: 'Werte wie beim letzten Training.',
+        kind: 'hold',
+        sets: (b.sets || []).map(function (x) {
+          var reps = +x.reps || 0;
+          return {
+            weight: G.ex.ownWeight(ex) ? 0 : (+x.weight || 0),
+            reps: reps,
+            targetReps: x.targetReps ? x.targetReps.slice() : [reps, reps],
+            done: false,
+            rpe: null
+          };
+        })
+      };
     });
     sess.repeatOf = prev.id;
     return sess;

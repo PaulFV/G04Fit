@@ -70,7 +70,8 @@
     var range = repRange(ex);
     var inc = (ex.inc || 2.5) * (m.progRate >= 1.3 ? 2 : 1);
     var last = G.store.lastSessionFor(exId);
-    var cur = baseWeight(ex);
+    var own = G.ex.ownWeight(ex);
+    var cur = own ? 0 : baseWeight(ex);
 
     var out = {
       exId: exId,
@@ -95,11 +96,12 @@
     }
 
     if (ex.bw) {
-      out.reason = 'Körpergewichtsübung: erst die Wiederholungen steigern, dann Zusatzgewicht ergänzen.';
+      out.reason = own ? 'Eigengewicht: steigere die Wiederholungen.'
+        : 'Körpergewichtsübung: erst die Wiederholungen steigern, dann Zusatzgewicht ergänzen.';
     }
 
     if (!last) {
-      out.reason = s.profile.startWeights[exId] != null
+      out.reason = own ? out.reason : s.profile.startWeights[exId] != null
         ? 'Dein eingetragenes Startgewicht. Beginne mit sauberer Technik.'
         : 'Richtwert aus Körpergewicht und Erfahrungsstufe. Nach dem ersten Satz anpassen.';
       out.kind = 'start';
@@ -117,7 +119,7 @@
     var hardCount = sets.filter(function (x) { return x.rpe === 'hard'; }).length;
     var easyCount = sets.filter(function (x) { return x.rpe === 'easy'; }).length;
 
-    out.weight = topWeight;
+    out.weight = own ? 0 : topWeight;
 
     // Körpergewichtsübungen (Liegestütze, Dips, Klimmzüge, Crunches …):
     // Das Gewicht bleibt, wie es zuletzt war (meist ohne Zusatzgewicht) —

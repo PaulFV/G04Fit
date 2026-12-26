@@ -1370,5 +1370,8 @@
   G.MUSCLES = MUSCLES;
   G.MUSCLE_ORDER = MUSCLE_ORDER;
   G.EXERCISES = EX;
-  G.ex = { byId: byId, byMuscle: byMuscle, suggestStart: suggestStart };
+  /** Liegestütze und Dips laufen immer mit dem eigenen Körpergewicht (kein Gewichtsfeld). */
+  function ownWeight(ex) { return /^(pushup|dip-|bench-dip)/.test((ex && ex.id) || ''); }
+
+  G.ex = { byId: byId, byMuscle: byMuscle, suggestStart: suggestStart, ownWeight: ownWeight };
 })(G04Fit);
