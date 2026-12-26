@@ -1370,12 +1370,9 @@
   G.MUSCLES = MUSCLES;
   G.MUSCLE_ORDER = MUSCLE_ORDER;
   G.EXERCISES = EX;
-  /** Liegestütze, Dips und Klimmzüge laufen mit dem eigenen Körpergewicht (kein Gewichtsfeld).
-      Ausnahmen mit einstellbarem Gewicht: Klimmzüge mit Zusatzgewicht und an der Maschine. */
-  function ownWeight(ex) {
-    var id = (ex && ex.id) || '';
-    return /^(pushup|dip-|bench-dip|pullup(-|$))/.test(id) && !/weighted|machine/.test(id);
-  }
+  /** Körpergewichtsübungen laufen mit dem eigenen Gewicht (kein Gewichtsfeld).
+      Ausnahme: Varianten mit Zusatzgewicht oder Kurzhantel. */
+  function ownWeight(ex) { return !!(ex && ex.bw) && !/weighted|-db$/.test(ex.id); }
 
   G.ex = { byId: byId, byMuscle: byMuscle, suggestStart: suggestStart, ownWeight: ownWeight };
 })(G04Fit);
