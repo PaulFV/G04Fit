@@ -784,18 +784,76 @@
   }
 
   /** ⋯-Menü einer Übung: Ansehen, Hantelscheiben, Notiz, Entfernen. */
-  /** Übung in der laufenden Einheit um einen Platz verschieben, danach hinscrollen. */
-  function moveExercise(bi, step) {
-    var sess = G.store.state.session, to = bi + step;
-    if (!sess || !sess.exercises[bi] || to < 0 || to >= sess.exercises.length) return;
-    sess.exercises.splice(to, 0, sess.exercises.splice(bi, 1)[0]);
-    G.store.commit('ex-moved');
-    G.app.rerender();
-    var card = document.querySelector('#viewHost [data-block="' + to + '"]');
-    if (!card) return;
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    card.classList.add('is-next');
-    setTimeout(function () { card.classList.remove('is-next'); }, 2600);
+  /** Reihenfolge ändern: kompakte Liste, Übungen am Griff ziehen
+      (Tastatur: Pfeil hoch/runter auf dem Griff). */
+  function openReorder() {
+    var sess = G.store.state.session;
+    if (!sess || sess.exercises.length < 2) return;
+    var rows = sess.exercises.map(function (b, i) {
+      var ex = G.ex.byId(b.exId);
+      var done = b.sets.filter(function (x) { return x.done; }).length;
+      return '<li class="reorder__row" data-i="' + i + '">' +
+        '<span class="reorder__txt"><b>' + u.esc(ex ? ex.name : b.exId) + '</b><span>' + done + '/' + b.sets.length + ' Sätze</span></span>' +
+        '<button type="button" class="reorder__grip" aria-label="Übung verschieben">' + u.icon('grip', 22) + '</button></li>';
+    }).join('');
+    u.openSheet('Reihenfolge ändern',
+      '<p class="muted small reorder__lead">Am Griff rechts nach oben oder unten ziehen.</p><ol class="reorder">' + rows + '</ol>',
+      function (body) {
+        var list = body.querySelector('.reorder');
+        function commit() {
+          var cur = G.store.state.session;
+          var items = [].slice.call(list.children);
+          var order = items.map(function (r) { return +r.getAttribute('data-i'); });
+          if (!cur || order.every(function (v, i) { return v === i; })) return;
+          cur.exercises = order.map(function (i) { return cur.exercises[i]; });
+          items.forEach(function (r, i) { r.setAttribute('data-i', i); });
+          G.store.commit('ex-moved');
+          G.app.rerender();
+        }
+        list.addEventListener('pointerdown', function (e) {
+          var grip = e.target.closest('.reorder__grip');
+          if (!grip || e.button > 0) return;
+          e.preventDefault();
+          var row = grip.closest('.reorder__row');
+          row.classList.add('is-drag');
+          // Nicht die gezogene Zeile wird umgehängt, sondern ihre Nachbarn:
+          // so verliert der Finger unterwegs nie die Verbindung zum Griff.
+          function mid(el) { var r = el.getBoundingClientRect(); return r.top + r.height / 2; }
+          function move(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            var box = body.getBoundingClientRect();
+            if (ev.clientY < box.top + 50) body.scrollTop -= 12;
+            else if (ev.clientY > box.bottom - 50) body.scrollTop += 12;
+            while (row.previousElementSibling && ev.clientY < mid(row.previousElementSibling)) {
+              list.insertBefore(row.previousElementSibling, row.nextSibling);
+            }
+            while (row.nextElementSibling && ev.clientY > mid(row.nextElementSibling)) {
+              list.insertBefore(row.nextElementSibling, row);
+            }
+          }
+          function end(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+            row.classList.remove('is-drag');
+            commit();
+          }
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', end);
+          window.addEventListener('pointercancel', end);
+        });
+        list.addEventListener('keydown', function (e) {
+          var grip = e.target.closest('.reorder__grip');
+          if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+          e.preventDefault();
+          var row = grip.closest('.reorder__row');
+          if (e.key === 'ArrowUp' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+          if (e.key === 'ArrowDown' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+          grip.focus();
+          commit();
+        });
+      });
   }
 
   function openExMenu(host, bi) {
@@ -809,8 +867,7 @@
     ];
     if (ex.equip === 'Langhantel') items.push({ a: 'plates', ic: 'plate', n: 'Hantelscheiben', d: 'Was kommt pro Seite auf die Stange' });
     items.push({ a: 'ex-note', ic: 'exercises', n: exNote(ex.id) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', d: 'z. B. Sitz Stufe 4' });
-    if (bi > 0) items.push({ a: 'up', ic: 'arrowUp', n: 'Nach oben', d: 'Übung früher machen' });
-    if (bi < sess.exercises.length - 1) items.push({ a: 'down', ic: 'arrowDown', n: 'Nach unten', d: 'Übung später machen' });
+    if (sess.exercises.length > 1) items.push({ a: 'reorder', ic: 'grip', n: 'Reihenfolge ändern', d: 'Übungen verschieben' });
     if (canDel) items.push({ a: 'del-ex', ic: 'trash', n: 'Übung entfernen', d: 'Aus dieser Einheit', danger: true });
     var html = '<div class="ex-menu">' + items.map(function (it) {
       return '<button type="button" class="ex-menu__i' + (it.danger ? ' ex-menu__i--danger' : '') + '" data-m="' + it.a + '">' +
@@ -823,7 +880,7 @@
         btn.onclick = function () {
           var a = btn.getAttribute('data-m');
           u.closeSheet();
-          if (a === 'up' || a === 'down') { moveExercise(bi, a === 'up' ? -1 : 1); return; }
+          if (a === 'reorder') { openReorder(); return; }
           if (a === 'info') { if (G.views.exercises && G.views.exercises.openDetail) G.views.exercises.openDetail(ex.id); return; }
           if (a === 'plates') { openPlates(bi); return; }
           if (a === 'ex-note') { openExNote(ex.id); return; }
@@ -926,6 +983,8 @@
       '<div id="restHost"></div>' +
 
       sess.exercises.map(block).join('') +
+
+      (sess.exercises.length > 1 ? '<button class="btn btn--block btn--reorder" data-act="reorder">' + u.icon('grip', 17) + ' Reihenfolge ändern</button>' : '') +
 
       '<button class="btn btn--block btn--add-ex" data-act="add-ex">' + u.icon('plus', 17) + ' Übung ergänzen</button>' +
 
@@ -1550,6 +1609,7 @@
         b.open = false; G.store.save(); G.app.rerender();
       }, signal);
       u.on(host, 'click', '[data-act="ex-menu"]', function (e, t) { openExMenu(host, +t.getAttribute('data-b')); }, signal);
+      u.on(host, 'click', '[data-act="reorder"]', openReorder, signal);
       u.on(host, 'click', '[data-act="ex-tip"]', function (e, t) {
         var o = !t.classList.contains('is-open');
         t.classList.toggle('is-open', o); t.setAttribute('aria-expanded', String(o));
