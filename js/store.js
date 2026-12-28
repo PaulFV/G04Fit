@@ -90,7 +90,7 @@
         soundless: true,
         restSound: true,             // Ton, wenn die Satzpause endet (unabhängig von 'stumm')
         alarmSound: 'signal',        // signal | pulse | chime
-        motivation: true             // Motivationsfilm auf dem Dashboard
+        motivation: 'head'           // Motivation auf dem Dashboard: head | cine | card | figure | false
       }
     };
   }
