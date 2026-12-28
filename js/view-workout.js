@@ -784,6 +784,20 @@
   }
 
   /** ⋯-Menü einer Übung: Ansehen, Hantelscheiben, Notiz, Entfernen. */
+  /** Übung in der laufenden Einheit um einen Platz verschieben, danach hinscrollen. */
+  function moveExercise(bi, step) {
+    var sess = G.store.state.session, to = bi + step;
+    if (!sess || !sess.exercises[bi] || to < 0 || to >= sess.exercises.length) return;
+    sess.exercises.splice(to, 0, sess.exercises.splice(bi, 1)[0]);
+    G.store.commit('ex-moved');
+    G.app.rerender();
+    var card = document.querySelector('#viewHost [data-block="' + to + '"]');
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('is-next');
+    setTimeout(function () { card.classList.remove('is-next'); }, 2600);
+  }
+
   function openExMenu(host, bi) {
     var sess = G.store.state.session;
     var b = sess && sess.exercises[bi];
@@ -795,6 +809,8 @@
     ];
     if (ex.equip === 'Langhantel') items.push({ a: 'plates', ic: 'plate', n: 'Hantelscheiben', d: 'Was kommt pro Seite auf die Stange' });
     items.push({ a: 'ex-note', ic: 'exercises', n: exNote(ex.id) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', d: 'z. B. Sitz Stufe 4' });
+    if (bi > 0) items.push({ a: 'up', ic: 'arrowUp', n: 'Nach oben', d: 'Übung früher machen' });
+    if (bi < sess.exercises.length - 1) items.push({ a: 'down', ic: 'arrowDown', n: 'Nach unten', d: 'Übung später machen' });
     if (canDel) items.push({ a: 'del-ex', ic: 'trash', n: 'Übung entfernen', d: 'Aus dieser Einheit', danger: true });
     var html = '<div class="ex-menu">' + items.map(function (it) {
       return '<button type="button" class="ex-menu__i' + (it.danger ? ' ex-menu__i--danger' : '') + '" data-m="' + it.a + '">' +
@@ -807,6 +823,7 @@
         btn.onclick = function () {
           var a = btn.getAttribute('data-m');
           u.closeSheet();
+          if (a === 'up' || a === 'down') { moveExercise(bi, a === 'up' ? -1 : 1); return; }
           if (a === 'info') { if (G.views.exercises && G.views.exercises.openDetail) G.views.exercises.openDetail(ex.id); return; }
           if (a === 'plates') { openPlates(bi); return; }
           if (a === 'ex-note') { openExNote(ex.id); return; }
