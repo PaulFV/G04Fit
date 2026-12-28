@@ -797,11 +797,26 @@
     var text = lap === Infinity ? 'fertig' : 'Durchgang ' + lap + '/' + laps;
     return G.i18n ? G.i18n.translate(text) : text;
   }
-  /** Überschrift vor der ersten Übung jeder Runde */
+  /** Offen ist ohne eigenes Antippen nur die Runde, die gerade dran ist. */
+  function roundOpen(sess, r) {
+    if (sess.roundOpen && r in sess.roundOpen) return sess.roundOpen[r];
+    var i = G.planner.nextUp(sess.exercises);
+    return i >= 0 && sess.exercises[i].round === r;
+  }
+  /** Ist eine Runde fertig, gilt wieder der Grundzustand: sie klappt zu, die nächste auf. */
+  function closeIfDone(sess, r) {
+    if (r && sess.roundOpen && sess.exercises.every(function (b) {
+      return b.round !== r || b.sets.every(function (x) { return x.done; });
+    })) delete sess.roundOpen;
+  }
+  /** Überschrift (zum Auf- und Zuklappen) vor der ersten Übung jeder Runde */
   function roundHead(sess, i) {
     var r = sess.exercises[i].round;
     if (!r || (i > 0 && sess.exercises[i - 1].round === r)) return '';
-    return '<div class="round-head"><b>Runde ' + r + '</b><span data-round-lap="' + r + '">' + lapLabel(sess, r) + '</span></div>';
+    var open = roundOpen(sess, r);
+    return '<button type="button" class="round-head' + (open ? ' is-open' : '') + '" data-act="round-toggle" data-round="' + r +
+      '" aria-expanded="' + open + '"><b>Runde ' + r + '</b><span data-round-lap="' + r + '">' + lapLabel(sess, r) + '</span>' +
+      u.icon('chevron', 18) + '</button>';
   }
 
   /** Reihenfolge und Runden: kompakte Liste, Übungen und Runden am Griff ziehen
@@ -851,6 +866,7 @@
             el.setAttribute('data-i', exercises.push(b) - 1);
           });
           cur.exercises = exercises;
+          delete cur.roundOpen;
           number();
           G.store.commit('ex-moved');
           G.app.rerender();
@@ -921,6 +937,7 @@
             }
             last.round += 1;
           }
+          delete cur.roundOpen;
           G.store.commit('ex-moved');
           G.app.rerender();
           openReorder();
@@ -1054,7 +1071,7 @@
 
       '<div id="restHost"></div>' +
 
-      sess.exercises.map(function (b, i) { return roundHead(sess, i) + block(b, i); }).join('') +
+      sess.exercises.map(function (b, i) { return roundHead(sess, i) + (b.round && !roundOpen(sess, b.round) ? '' : block(b, i)); }).join('') +
 
       (sess.exercises.length > 1 ? '<button class="btn btn--block btn--reorder" data-act="reorder">' + u.icon('grip', 17) + ' Reihenfolge &amp; Runden</button>' : '') +
 
@@ -1632,6 +1649,7 @@
           head.className = 'pill ' + (d === b.sets.length ? 'pill--neon' : 'pill--muted');
         }
         refreshRepsTotal(host, bi);
+        if (set.done) closeIfDone(s.session, s.session.exercises[bi].round);
         var minus = host.querySelector('[data-act="del-set"][data-b="' + bi + '"]');
         if (minus) minus.disabled = removableSet(s.session.exercises[bi]) < 0;
 
@@ -1684,6 +1702,13 @@
       }, signal);
       u.on(host, 'click', '[data-act="ex-menu"]', function (e, t) { openExMenu(host, +t.getAttribute('data-b')); }, signal);
       u.on(host, 'click', '[data-act="reorder"]', openReorder, signal);
+      u.on(host, 'click', '[data-act="round-toggle"]', function (e, t) {
+        var r = +t.getAttribute('data-round');
+        s.session.roundOpen = s.session.roundOpen || {};
+        s.session.roundOpen[r] = !roundOpen(s.session, r);
+        G.store.save();
+        G.app.rerender();
+      }, signal);
       u.on(host, 'click', '[data-act="ex-tip"]', function (e, t) {
         var o = !t.classList.contains('is-open');
         t.classList.toggle('is-open', o); t.setAttribute('aria-expanded', String(o));
@@ -1731,6 +1756,7 @@
         var i = b ? removableSet(b) : -1;
         if (i < 0) return;
         b.sets.splice(i, 1);
+        closeIfDone(s.session, b.round);
         // Waren die übrigen Sätze schon alle abgehakt, ist die Übung damit fertig
         if (b.sets.every(function (x) { return x.done; })) b.open = false;
         syncClock(s.session);
