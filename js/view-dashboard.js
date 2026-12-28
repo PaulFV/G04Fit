@@ -209,6 +209,37 @@
       '</section>';
   }
 
+  /* ---------- Motivationsfilm hinter dem ganzen Dashboard (in den Einstellungen abschaltbar) ----------
+     Stumm und in Schleife. Das Video hängt direkt am body und bleibt beim
+     Neuaufbau des Dashboards stehen, damit der Film nicht von vorn beginnt. */
+  function filmWanted() {
+    var s = G.store.state.settings;
+    return s.motivation !== false && !s.reduceMotion;
+  }
+  function removeFilm() {
+    var v = document.getElementById('dashFilm');
+    if (v) v.remove();
+    document.body.classList.remove('has-film');
+  }
+  function showFilm() {
+    if (!filmWanted()) { removeFilm(); return; }
+    var v = document.getElementById('dashFilm');
+    if (!v) {
+      v = document.createElement('video');
+      v.id = 'dashFilm';
+      v.className = 'dash-film';
+      // Safari startet ein per Skript erzeugtes Video nur, wenn muted auch als Eigenschaft gesetzt ist
+      v.muted = true; v.loop = true; v.autoplay = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.disablePictureInPicture = true;
+      v.src = 'assets/motivation.mp4?v=2';
+      document.body.insertBefore(v, document.body.querySelector('.shell'));
+    }
+    document.body.classList.add('has-film');
+    var playing = v.play();
+    if (playing && playing.catch) playing.catch(function () {});
+  }
+
   G.views.dashboard = {
     title: 'G04Fit',
     sub: function () {
@@ -224,6 +255,10 @@
         quickStats() +
         quickRow() +
         '</div>';
+    },
+    unmount: function () {
+      // Läuft vor jedem Neuaufbau: erst danach prüfen, ob das Dashboard wirklich verlassen wurde
+      setTimeout(function () { if (!document.querySelector('.dashboard-view')) removeFilm(); }, 0);
     },
     mount: function (host) {
       /* Schnellzugriff */
@@ -243,6 +278,7 @@
           G.app.go('workout');
         });
       });
+      showFilm();
       u.on(host, 'click', '[data-act="free"]', function () {
         G.app.go('workout', { free: true });
       });

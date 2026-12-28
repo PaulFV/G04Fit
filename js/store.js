@@ -89,7 +89,8 @@
         reentry: true,               // Wiedereinstiegsmodus
         soundless: true,
         restSound: true,             // Ton, wenn die Satzpause endet (unabhängig von 'stumm')
-        alarmSound: 'signal'         // signal | pulse | chime
+        alarmSound: 'signal',        // signal | pulse | chime
+        motivation: true             // Motivationsfilm auf dem Dashboard
       }
     };
   }
