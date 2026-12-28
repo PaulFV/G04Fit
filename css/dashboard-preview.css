@@ -440,6 +440,9 @@
 .film-word + .film-word + .film-word{animation-delay:6s}
 @keyframes filmWord{0%{opacity:0;transform:translateX(-30px)}6%,28%{opacity:1;transform:none}34%,100%{opacity:0}}
 
+/* Übungsfilm: quadratisch zeigen, sonst werden Figur und Überschrift abgeschnitten */
+.film-slot--cine.is-uebungen{height:auto;aspect-ratio:1;width:100%;max-width:560px;margin-inline:auto}
+
 /* C: rechts im Trainings-Kasten */
 .film-slot--card{position:absolute;top:0;right:0;bottom:0;width:62%;z-index:0;border-radius:inherit;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
