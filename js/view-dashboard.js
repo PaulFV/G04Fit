@@ -225,7 +225,8 @@
     var words = style === 'cine' && G.store.state.settings.film !== 'uebungen'
       ? '<span class="film-word">Gib alles</span><span class="film-word">Jede Wiederholung zählt</span><span class="film-word">Dranbleiben</span>'
       : '';
-    return '<div class="film-slot film-slot--' + style + '" aria-hidden="true">' + words + '</div>';
+    var kind = G.store.state.settings.film === 'uebungen' ? ' is-uebungen' : '';
+    return '<div class="film-slot film-slot--' + style + kind + '" aria-hidden="true">' + words + '</div>';
   }
   function removeFigure() {
     var f = document.getElementById('dashFigure');
