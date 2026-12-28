@@ -13,6 +13,7 @@
   var at = 0;
   var run = 0;         // jede Wiedergabe bekommt eine Nummer; Stoppen macht alte ungültig
   var cache = null;    // zuletzt gelesene Playlist: so kann direkt beim Antippen abgespielt werden
+  var held = false;    // angehalten (Pause), Titel und Stelle bleiben
 
   /* ---------- Reihenfolge (reine Logik) ---------- */
   function moved(list, index, step) {
@@ -90,6 +91,7 @@
   function next() {
     if (!queue.length) return;
     at = (at + 1) % queue.length;
+    held = false;
     var p = load(queue[at]);
     if (p && p.catch) p.catch(function () {});
     showState();
@@ -104,6 +106,7 @@
       if (mine !== run || !items.length) return false;
       queue = s.musicShuffle ? shuffled(items) : items.slice();
       at = 0;
+      held = false;
       return load(queue[0]).then(function () {
         if (mine !== run) { player().pause(); return false; }
         return true;
@@ -118,10 +121,20 @@
   }
   function stop() {
     run++;
+    held = false;
     queue = [];
     if (audio) { audio.pause(); release(); audio.removeAttribute('src'); }
   }
   function isOn() { return !!queue.length; }
+  function isPlaying() { return isOn() && !held; }
+  /** Kachel im Training: starten, anhalten, weiterspielen. Gestartet wird die
+      zuletzt gewählte Musik, beim ersten Mal der Fitness-Beat. */
+  function toggle() {
+    if (!isOn()) return start(G.store.state.settings.trainMusic || 'beat');
+    held = !held;
+    if (held) { player().pause(); return Promise.resolve(true); }
+    return Promise.resolve(player().play()).then(function () { return true; });
+  }
   function title() {
     if (!queue.length) return '';
     return queue[at].url ? 'Fitness-Beat' : queue[at].name;
@@ -130,7 +143,11 @@
   /* ---------- Musik während des Trainings ---------- */
   function showState() {
     var chip = document.querySelector('.music-chip b');
-    if (chip) chip.textContent = tr(isOn() ? 'Musik an' : 'Musik');
+    if (chip) chip.textContent = tr(!isOn() ? 'Musik' : held ? 'Musik pausiert' : 'Musik an');
+    var btn = document.querySelector('[data-act="music-toggle"]');
+    if (btn) btn.textContent = isPlaying() ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
+    var off = document.querySelector('[data-act="music-stop"]');
+    if (off) off.disabled = !isOn();
     var now = document.getElementById('musicNow');
     if (now) now.textContent = isOn() ? '♪ ' + title() : tr('Keine Musik');
   }
@@ -151,6 +168,8 @@
           var what = t.getAttribute('data-m');
           if (what === 'stop') { stop(); showState(); return; }
           if (what === 'next') { next(); showState(); return; }
+          G.store.state.settings.trainMusic = what;
+          G.store.save();
           start(what).then(function (ok) {
             showState();
             if (!ok) G.u.toast('Musik', 'Füge zuerst Titel zur Playlist hinzu.', 'ok');
@@ -214,5 +233,14 @@
     });
   }
 
-  G.music = { start: start, stop: stop, isOn: isOn, openPanel: openPanel, mountList: mountList, moved: moved, shuffled: shuffled };
+  /** Die Knöpfe auf der Kachel; meldet, wenn nichts abgespielt werden kann */
+  function control(what) {
+    if (what === 'stop') { stop(); showState(); return; }
+    toggle().then(function (ok) {
+      showState();
+      if (!ok) G.u.toast('Musik', 'Füge zuerst Titel zur Playlist hinzu.', 'ok');
+    }, function () { showState(); G.u.toast('Musik', 'Abspielen nicht möglich. Tippe noch einmal.', 'warn'); });
+  }
+
+  G.music = { start: start, stop: stop, isOn: isOn, isPlaying: isPlaying, control: control, openPanel: openPanel, mountList: mountList, moved: moved, shuffled: shuffled };
 })(G04Fit);

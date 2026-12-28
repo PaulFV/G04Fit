@@ -1231,6 +1231,10 @@
 .music__row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .music__row button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.05);color:var(--tx-0);font:inherit;cursor:pointer}
 .music__row button:disabled{opacity:.3;cursor:default}
-.music-chip{margin-bottom:8px}
+.music-chip{margin-bottom:8px;cursor:default;padding:6px}
+.music-chip__open{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.music-chip__open .rest-chip__edit{margin-left:auto}
+.music-chip__btn{flex:none;width:48px;height:44px;margin-left:6px;border-radius:12px;border:1px solid var(--neon-line);background:var(--neon-dim);color:var(--neon);font-size:17px;cursor:pointer}
+.music-chip__btn:disabled{opacity:.35;cursor:default}
 .music__now{margin:0 0 12px;font-weight:700;color:var(--neon);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .music__controls{margin:10px 0 16px}
