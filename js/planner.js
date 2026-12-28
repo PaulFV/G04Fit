@@ -308,6 +308,7 @@
       var ex = G.ex.byId(b.exId);
       return {
         exId: b.exId,
+        round: b.round,
         rest: b.rest,
         hint: 'Werte wie beim letzten Training.',
         kind: 'hold',
@@ -373,7 +374,23 @@
     return { xp: xp, level: lvl, records: records, totalSets: totalSets, totalReps: totalReps, volume: Math.round(vol), duration: session.duration };
   }
 
+  /** Welche Übung ist als Nächstes dran (-1: alles erledigt)? Ohne Runden die erste
+      mit offenen Sätzen. Mit Runden wird innerhalb der Runde im Kreis trainiert:
+      die Übung mit den wenigsten erledigten Sätzen, bei Gleichstand die obere. */
+  function nextUp(list) {
+    function open(b) { return b.sets.some(function (x) { return !x.done; }); }
+    function done(b) { return b.sets.filter(function (x) { return x.done; }).length; }
+    var best = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (!open(list[i])) continue;
+      if (best < 0) { best = i; if (!list[i].round) break; continue; }
+      if (list[i].round === list[best].round && done(list[i]) < done(list[best])) best = i;
+    }
+    return best;
+  }
+
   G.planner = {
+    nextUp: nextUp,
     SPLITS: SPLITS,
     weekPlan: weekPlan,
     weekIndex: weekIndex,

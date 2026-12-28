@@ -290,3 +290,13 @@
 .reorder__grip{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:12px;background:rgba(255,255,255,.05);
   color:var(--tx-1);cursor:grab;touch-action:none}
 .reorder__row.is-drag .reorder__grip{cursor:grabbing;color:var(--neon)}
+/* ---------- Runden ---------- */
+.round-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 4px 0;border-bottom:2px solid var(--neon-line)}
+.round-head b{font-size:17px;color:var(--neon);padding-bottom:6px}
+.round-head span{font-size:12.5px;color:var(--tx-2)}
+.reorder__round{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-bottom:2px solid var(--neon-line);
+  user-select:none;-webkit-user-select:none}
+.reorder__round b{flex:1;color:var(--neon);font-size:15px;min-height:36px;display:flex;align-items:center}
+.reorder__round.is-drag{background:rgba(61,255,158,.12)}
+.reorder__del{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--danger);cursor:pointer}
+.reorder__foot{margin-top:14px}

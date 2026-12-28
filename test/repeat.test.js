@@ -61,3 +61,21 @@ test('Körpergewichtsübungen laufen mit Eigengewicht', () => {
   const s = G.planner.buildRepeatSession({ exercises: [{ exId: 'dip-chest', sets: [{ weight: 20, reps: 8 }] }] });
   assert.equal(s.exercises[0].sets[0].weight, 0);
 });
+
+test('Ohne Runden der Reihe nach, mit Runden im Kreis', () => {
+  const G = load();
+  const ex = (round, ...done) => ({ round, sets: done.map((d) => ({ done: !!d })) });
+  assert.equal(G.planner.nextUp([ex(undefined, 1, 0), ex(undefined, 0, 0)]), 0);
+  assert.equal(G.planner.nextUp([ex(1, 1, 0), ex(1, 0, 0), ex(2, 0)]), 1);
+  assert.equal(G.planner.nextUp([ex(1, 1, 0), ex(1, 1, 0), ex(2, 0)]), 0);
+  assert.equal(G.planner.nextUp([ex(1, 1, 1), ex(1, 1, 1), ex(2, 0)]), 2);
+  assert.equal(G.planner.nextUp([ex(1, 1)]), -1);
+});
+
+test('Wiederholen behält die Runden', () => {
+  const G = load();
+  const s = G.planner.buildRepeatSession({ exercises: [
+    { exId: 'dip-chest', round: 1, sets: [{ reps: 8 }] }, { exId: 'pushup', round: 2, sets: [{ reps: 8 }] }] });
+  assert.deepEqual(plain(s.exercises.map((b) => b.round)), [1, 2]);
+});
+
