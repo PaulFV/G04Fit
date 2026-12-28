@@ -1254,3 +1254,4 @@ body:has(.sidebar.is-open) .music-bar{display:none}
 .music-bar{width:max-content;gap:6px;padding:6px}
 .music-bar__title{max-width:min(230px,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
 .music-bar__title:empty{display:none}
+.music-bar__note{font-size:22px;line-height:1;color:#d9ccff;padding:0 4px}
