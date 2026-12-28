@@ -179,7 +179,7 @@
       bar.id = 'musicBar';
       bar.className = 'music-bar';
       bar.innerHTML = '<button type="button" class="music-chip__btn" data-bar="toggle"></button>' +
-        '<button type="button" class="music-bar__more" data-bar="more"></button>';
+        '<span class="music-bar__title"></span><button type="button" class="music-bar__more" data-bar="more"></button>';
       bar.addEventListener('click', function (e) {
         var t = e.target.closest('[data-bar]');
         if (!t) return;
@@ -191,6 +191,8 @@
     btn.textContent = isPlaying() ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
     btn.classList.toggle('is-playing', isPlaying());
     btn.setAttribute('aria-label', tr('Abspielen oder Pause'));
+    // Nur während Musik läuft oder angehalten ist steht da, was es ist
+    bar.querySelector('.music-bar__title').textContent = isOn() ? title() : '';
     var more = bar.querySelector('.music-bar__more');
     more.innerHTML = G.u.icon('more', 24);
     more.setAttribute('aria-label', tr('Wählen'));
