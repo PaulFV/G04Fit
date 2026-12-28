@@ -67,10 +67,10 @@
   function markNextBlock(host) {
     var sess = G.store.state.session;
     if (!sess) return;
-    var next = -1;
-    for (var i = 0; i < sess.exercises.length; i++) {
-      if (sess.exercises[i].sets.some(function (x) { return !x.done; })) { next = i; break; }
-    }
+    var next = G.planner.nextUp(sess.exercises);
+    host.querySelectorAll('[data-round-lap]').forEach(function (el) {
+      el.textContent = lapLabel(sess, +el.getAttribute('data-round-lap'));
+    });
     host.querySelectorAll('[data-block]').forEach(function (card) {
       card.classList.toggle('is-up-next', +card.getAttribute('data-block') === next);
     });
@@ -150,11 +150,12 @@
     var sess = G.store.state.session;
     if (!sess) return;
     var n = sess.exercises.length, target = -1;
-    for (var k = 1; k < n; k++) {
+    if (sess.exercises[bi] && sess.exercises[bi].round) target = G.planner.nextUp(sess.exercises);
+    else for (var k = 1; k < n; k++) {
       var j = (bi + k) % n;
       if (sess.exercises[j].sets.some(function (x) { return !x.done; })) { target = j; break; }
     }
-    if (target < 0) return;
+    if (target < 0 || target === bi) return;
     var card = host.querySelector('[data-block="' + target + '"]');
     if (!card) return;
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -784,37 +785,83 @@
   }
 
   /** ⋯-Menü einer Übung: Ansehen, Hantelscheiben, Notiz, Entfernen. */
-  /** Reihenfolge ändern: kompakte Liste, Übungen am Griff ziehen
+  /* ---------- Runden (freiwillig): b.round = 1, 2, 3 … ---------- */
+  function lapLabel(sess, round) {
+    var list = sess.exercises.filter(function (b) { return b.round === round; });
+    var laps = 0, lap = Infinity;
+    list.forEach(function (b) {
+      var done = b.sets.filter(function (x) { return x.done; }).length;
+      laps = Math.max(laps, b.sets.length);
+      if (done < b.sets.length) lap = Math.min(lap, done + 1);
+    });
+    var text = lap === Infinity ? 'fertig' : 'Durchgang ' + lap + '/' + laps;
+    return G.i18n ? G.i18n.translate(text) : text;
+  }
+  /** Überschrift vor der ersten Übung jeder Runde */
+  function roundHead(sess, i) {
+    var r = sess.exercises[i].round;
+    if (!r || (i > 0 && sess.exercises[i - 1].round === r)) return '';
+    return '<div class="round-head"><b>Runde ' + r + '</b><span data-round-lap="' + r + '">' + lapLabel(sess, r) + '</span></div>';
+  }
+
+  /** Reihenfolge und Runden: kompakte Liste, Übungen und Runden am Griff ziehen
       (Tastatur: Pfeil hoch/runter auf dem Griff). */
   function openReorder() {
     var sess = G.store.state.session;
-    if (!sess || sess.exercises.length < 2) return;
-    var rows = sess.exercises.map(function (b, i) {
+    if (!sess) return;
+    var grip = '<button type="button" class="reorder__grip" aria-label="Verschieben">' + u.icon('grip', 22) + '</button>';
+    function headRow(first) {
+      return '<li class="reorder__round' + (first ? ' is-fixed' : '') + '"><b></b>' +
+        (first ? '' : '<button type="button" class="reorder__del" aria-label="Runde entfernen">' + u.icon('trash', 16) + '</button>' + grip) + '</li>';
+    }
+    var html = '', rounds = !!(sess.exercises[0] && sess.exercises[0].round);
+    sess.exercises.forEach(function (b, i) {
       var ex = G.ex.byId(b.exId);
       var done = b.sets.filter(function (x) { return x.done; }).length;
-      return '<li class="reorder__row" data-i="' + i + '">' +
+      if (b.round && (i === 0 || sess.exercises[i - 1].round !== b.round)) html += headRow(i === 0);
+      html += '<li class="reorder__row" data-i="' + i + '">' +
         '<span class="reorder__txt"><b>' + u.esc(ex ? ex.name : b.exId) + '</b><span>' + done + '/' + b.sets.length + ' Sätze</span></span>' +
-        '<button type="button" class="reorder__grip" aria-label="Übung verschieben">' + u.icon('grip', 22) + '</button></li>';
-    }).join('');
-    u.openSheet('Reihenfolge ändern',
-      '<p class="muted small reorder__lead">Am Griff rechts nach oben oder unten ziehen.</p><ol class="reorder">' + rows + '</ol>',
+        grip + '</li>';
+    });
+    u.openSheet('Reihenfolge & Runden',
+      '<p class="muted small reorder__lead">Am Griff rechts nach oben oder unten ziehen.' +
+      (rounds ? ' In einer Runde trainierst du im Kreis: von jeder Übung ein Satz, dann von vorn.' : '') + '</p>' +
+      '<ol class="reorder">' + html + '</ol>' +
+      '<div class="btn-row reorder__foot">' +
+      '<button type="button" class="btn btn--sm" data-r="add">' + u.icon('plus', 15) + (rounds ? ' Runde' : ' In Runden teilen') + '</button>' +
+      (rounds ? '<button type="button" class="btn btn--sm" data-r="off">Ohne Runden</button>' : '') +
+      '</div>',
       function (body) {
         var list = body.querySelector('.reorder');
+        function number() {
+          list.querySelectorAll('.reorder__round > b').forEach(function (el, i) {
+            el.textContent = (G.i18n ? G.i18n.translate('Runde') : 'Runde') + ' ' + (i + 1);
+          });
+        }
+        number();
         function commit() {
           var cur = G.store.state.session;
-          var items = [].slice.call(list.children);
-          var order = items.map(function (r) { return +r.getAttribute('data-i'); });
-          if (!cur || order.every(function (v, i) { return v === i; })) return;
-          cur.exercises = order.map(function (i) { return cur.exercises[i]; });
-          items.forEach(function (r, i) { r.setAttribute('data-i', i); });
+          if (!cur) return;
+          var heads = 0, round = 0, fresh = false, exercises = [];
+          [].forEach.call(list.children, function (el) {
+            if (el.classList.contains('reorder__round')) { heads++; fresh = true; return; }
+            var b = cur.exercises[+el.getAttribute('data-i')];
+            if (fresh) { round++; fresh = false; } // leere Runden zählen nicht
+            if (heads) b.round = round; else delete b.round;
+            el.setAttribute('data-i', exercises.push(b) - 1);
+          });
+          cur.exercises = exercises;
+          number();
           G.store.commit('ex-moved');
           G.app.rerender();
         }
+        // Die oberste Runden-Überschrift bleibt oben
+        function up(row) { var p = row.previousElementSibling; return p && !p.classList.contains('is-fixed') ? p : null; }
         list.addEventListener('pointerdown', function (e) {
-          var grip = e.target.closest('.reorder__grip');
-          if (!grip || e.button > 0) return;
+          var handle = e.target.closest('.reorder__grip');
+          if (!handle || e.button > 0) return;
           e.preventDefault();
-          var row = grip.closest('.reorder__row');
+          var row = handle.parentNode;
           row.classList.add('is-drag');
           // Nicht die gezogene Zeile wird umgehängt, sondern ihre Nachbarn:
           // so verliert der Finger unterwegs nie die Verbindung zum Griff.
@@ -824,9 +871,7 @@
             var box = body.getBoundingClientRect();
             if (ev.clientY < box.top + 50) body.scrollTop -= 12;
             else if (ev.clientY > box.bottom - 50) body.scrollTop += 12;
-            while (row.previousElementSibling && ev.clientY < mid(row.previousElementSibling)) {
-              list.insertBefore(row.previousElementSibling, row.nextSibling);
-            }
+            while (up(row) && ev.clientY < mid(up(row))) list.insertBefore(up(row), row.nextSibling);
             while (row.nextElementSibling && ev.clientY > mid(row.nextElementSibling)) {
               list.insertBefore(row.nextElementSibling, row);
             }
@@ -844,14 +889,41 @@
           window.addEventListener('pointercancel', end);
         });
         list.addEventListener('keydown', function (e) {
-          var grip = e.target.closest('.reorder__grip');
-          if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+          var handle = e.target.closest('.reorder__grip');
+          if (!handle || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
           e.preventDefault();
-          var row = grip.closest('.reorder__row');
-          if (e.key === 'ArrowUp' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+          var row = handle.parentNode;
+          if (e.key === 'ArrowUp' && up(row)) list.insertBefore(row, up(row));
           if (e.key === 'ArrowDown' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
-          grip.focus();
+          handle.focus();
           commit();
+        });
+        list.addEventListener('click', function (e) {
+          var del = e.target.closest('.reorder__del');
+          if (!del) return;
+          list.removeChild(del.parentNode);
+          commit();
+        });
+        body.querySelector('.reorder__foot').addEventListener('click', function (e) {
+          var t = e.target.closest('[data-r]');
+          var cur = G.store.state.session;
+          if (!t || !cur) return;
+          if (t.getAttribute('data-r') === 'off') {
+            cur.exercises.forEach(function (b) { delete b.round; });
+          } else if (!cur.exercises[0].round) {
+            cur.exercises.forEach(function (b) { b.round = 1; });
+          } else {
+            // Neue Runde beginnt mit der letzten Übung; weitere zieht man hinein
+            var n = cur.exercises.length, last = cur.exercises[n - 1];
+            if (n < 2 || cur.exercises[n - 2].round !== last.round) {
+              u.toast('Runde', 'Die letzte Runde hat nur eine Übung. Ziehe zuerst eine weitere hinein oder ergänze eine.', 'ok', 3200);
+              return;
+            }
+            last.round += 1;
+          }
+          G.store.commit('ex-moved');
+          G.app.rerender();
+          openReorder();
         });
       });
   }
@@ -867,7 +939,7 @@
     ];
     if (ex.equip === 'Langhantel') items.push({ a: 'plates', ic: 'plate', n: 'Hantelscheiben', d: 'Was kommt pro Seite auf die Stange' });
     items.push({ a: 'ex-note', ic: 'exercises', n: exNote(ex.id) ? 'Notiz bearbeiten' : 'Notiz hinzufügen', d: 'z. B. Sitz Stufe 4' });
-    if (sess.exercises.length > 1) items.push({ a: 'reorder', ic: 'grip', n: 'Reihenfolge ändern', d: 'Übungen verschieben' });
+    if (sess.exercises.length > 1) items.push({ a: 'reorder', ic: 'grip', n: 'Reihenfolge & Runden', d: 'Übungen verschieben, in Runden teilen' });
     if (canDel) items.push({ a: 'del-ex', ic: 'trash', n: 'Übung entfernen', d: 'Aus dieser Einheit', danger: true });
     var html = '<div class="ex-menu">' + items.map(function (it) {
       return '<button type="button" class="ex-menu__i' + (it.danger ? ' ex-menu__i--danger' : '') + '" data-m="' + it.a + '">' +
@@ -982,9 +1054,9 @@
 
       '<div id="restHost"></div>' +
 
-      sess.exercises.map(block).join('') +
+      sess.exercises.map(function (b, i) { return roundHead(sess, i) + block(b, i); }).join('') +
 
-      (sess.exercises.length > 1 ? '<button class="btn btn--block btn--reorder" data-act="reorder">' + u.icon('grip', 17) + ' Reihenfolge ändern</button>' : '') +
+      (sess.exercises.length > 1 ? '<button class="btn btn--block btn--reorder" data-act="reorder">' + u.icon('grip', 17) + ' Reihenfolge &amp; Runden</button>' : '') +
 
       '<button class="btn btn--block btn--add-ex" data-act="add-ex">' + u.icon('plus', 17) + ' Übung ergänzen</button>' +
 
@@ -1586,6 +1658,8 @@
         }
         refreshHero();
         updateFinishCue(host, set.done);
+        var cur = s.session.exercises[bi];
+        if (set.done && cur.round && !cur.sets.every(function (x) { return x.done; })) focusNextBlock(host, bi);
         syncWakeLock();
         G.store.save();
       }, signal);
@@ -1700,6 +1774,8 @@
       u.on(host, 'click', '[data-act="add-ex"]', function () {
         openPicker(function (ids) {
           var add = G.planner.buildCustomSession(ids).exercises;
+          var tail = s.session.exercises[s.session.exercises.length - 1];
+          if (tail && tail.round) add.forEach(function (b) { b.round = tail.round; });
           s.session.exercises = s.session.exercises.concat(add);
           syncClock(s.session);
           G.store.commit('ex-added');
