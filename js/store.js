@@ -94,7 +94,9 @@
         saverMinutes: 0,             // Bildschirmschoner nach x Minuten, 0 = aus
         film: 'studio',              // studio | uebungen (Dashboard und Bildschirmschoner)
         music: 'off',                // Musik im Bildschirmschoner: off | beat | own
-        musicShuffle: false
+        musicShuffle: false,
+        musicBar: true,              // Musik-Leiste am unteren Rand
+        restTile: true               // Pausen-Kachel in der laufenden Einheit
       }
     };
   }

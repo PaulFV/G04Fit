@@ -168,11 +168,12 @@
   }
 
   /* ---------- Musik während des Trainings ---------- */
-  /** Leiste am unteren Rand, solange Musik läuft oder angehalten ist */
+  /** Leiste am unteren Rand, immer sichtbar (in den Einstellungen abschaltbar) */
   function showBar() {
-    var bar = document.getElementById('musicBar');
-    document.body.classList.toggle('has-musicbar', isOn());
-    if (!isOn()) { if (bar) bar.remove(); return; }
+    var bar = document.getElementById('musicBar'), s = G.store && G.store.state;
+    var wanted = !!s && s.onboarded && s.settings.musicBar !== false;
+    document.body.classList.toggle('has-musicbar', wanted);
+    if (!wanted) { if (bar) bar.remove(); return; }
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'musicBar';
@@ -189,7 +190,7 @@
     var btn = bar.querySelector('[data-bar="toggle"]');
     btn.textContent = isPlaying() ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
     btn.setAttribute('aria-label', tr('Abspielen oder Pause'));
-    bar.querySelector('.music-bar__title').textContent = '♪ ' + title();
+    bar.querySelector('.music-bar__title').textContent = '♪ ' + (isOn() ? title() : tr('Musik'));
     bar.querySelector('.music-bar__more').textContent = tr('Wählen');
   }
   function showState() {
@@ -289,6 +290,7 @@
       // Training beendet oder abgebrochen: die Musik hört mit auf
       else if (/^session-(finished|abort)/.test(reason || '') || (training && !state.session)) stop();
       training = !!state.session;
+      showState();
     });
   }
 
@@ -298,6 +300,10 @@
       showState();
       if (!ok) G.u.toast('Musik', 'Füge zuerst Titel zur Playlist hinzu.', 'ok');
     }, function () { showState(); G.u.toast('Musik', 'Abspielen nicht möglich. Tippe noch einmal.', 'warn'); });
+  }
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('load', function () { setTimeout(showState, 0); });
   }
 
   G.music = { start: start, stop: stop, isOn: isOn, isPlaying: isPlaying, control: control, openPanel: openPanel, mountList: mountList, moved: moved, shuffled: shuffled };
