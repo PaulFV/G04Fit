@@ -454,6 +454,10 @@
             return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>';
           }).join('') +
         '</select></div>' +
+        '<div class="field" style="margin:10px 13px"><label for="saverMinutes">Bildschirmschoner nach Minuten</label>' +
+        '<input class="input" id="saverMinutes" type="number" inputmode="numeric" min="0" max="60" step="1" style="max-width:120px" value="' +
+        (+s.settings.saverMinutes || 0) + '">' +
+        '<span class="field__hint">0 = aus. Läuft nur bei geöffneter App und nicht während des Trainings.</span></div>' +
         sw('setSilent', 'Benachrichtigungen stumm', 'Erinnerungen ohne Ton zustellen.', s.settings.soundless) +
         '<div class="field" style="margin:14px 13px 4px"><label>Alarmton für Satzpausen</label>' +
         '<div class="row row--wrap"><select class="select" id="alarmSound" style="flex:1;min-width:180px">' +
@@ -761,6 +765,14 @@
       bindSwitch(host, 'setRest', function (v) { s.settings.restTimer = v; });
       bindSwitch(host, 'setReentry', function (v) { s.settings.reentry = v; });
       bindSwitch(host, 'setRestSound', function (v) { s.settings.restSound = v; });
+      var saver = host.querySelector('#saverMinutes');
+      if (saver) saver.addEventListener('change', function () {
+        var v = Math.round(u.clamp(u.num(saver.value, 0), 0, 60));
+        saver.value = v;
+        s.settings.saverMinutes = v;
+        G.store.commit('settings');
+      });
+
       var filmStyle = host.querySelector('#filmStyle');
       if (filmStyle) filmStyle.addEventListener('change', function () {
         s.settings.motivation = filmStyle.value === 'off' ? false : filmStyle.value;
