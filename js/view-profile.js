@@ -454,6 +454,19 @@
             return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>';
           }).join('') +
         '</select></div>' +
+        '<div class="field" style="margin:10px 13px"><label for="filmSource">Film</label>' +
+        '<select class="select" id="filmSource">' +
+        '<option value="studio"' + (s.settings.film !== 'uebungen' ? ' selected' : '') + '>Studio</option>' +
+        '<option value="uebungen"' + (s.settings.film === 'uebungen' ? ' selected' : '') + '>Übungen</option>' +
+        '</select><span class="field__hint">Gilt für Dashboard und Bildschirmschoner.</span></div>' +
+        '<div class="field" style="margin:10px 13px"><label for="musicKind">Musik zum Bildschirmschoner</label>' +
+        '<select class="select" id="musicKind">' +
+        [['off', 'Aus'], ['beat', 'Fitness-Beat'], ['own', 'Eigene Playlist']].map(function (o) {
+          return '<option value="' + o[0] + '"' + ((s.settings.music || 'off') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select></div>' +
+        '<div id="musicOwn" style="margin:0 13px"' + (s.settings.music === 'own' ? '' : ' hidden') + '>' +
+        sw('setShuffle', 'Zufällige Reihenfolge', 'Spielt die Playlist gemischt ab.', s.settings.musicShuffle) +
+        '<div id="musicList"></div></div>' +
         '<div class="field" style="margin:10px 13px"><label for="saverMinutes">Bildschirmschoner nach Minuten</label>' +
         '<input class="input" id="saverMinutes" type="number" inputmode="numeric" min="0" max="60" step="1" style="max-width:120px" value="' +
         (+s.settings.saverMinutes || 0) + '">' +
@@ -765,6 +778,21 @@
       bindSwitch(host, 'setRest', function (v) { s.settings.restTimer = v; });
       bindSwitch(host, 'setReentry', function (v) { s.settings.reentry = v; });
       bindSwitch(host, 'setRestSound', function (v) { s.settings.restSound = v; });
+      var filmSource = host.querySelector('#filmSource');
+      if (filmSource) filmSource.addEventListener('change', function () {
+        s.settings.film = filmSource.value;
+        G.store.commit('settings');
+      });
+
+      var musicKind = host.querySelector('#musicKind');
+      if (musicKind) musicKind.addEventListener('change', function () {
+        s.settings.music = musicKind.value;
+        host.querySelector('#musicOwn').hidden = musicKind.value !== 'own';
+        G.store.commit('settings');
+      });
+      bindSwitch(host, 'setShuffle', function (v) { s.settings.musicShuffle = v; });
+      if (G.music) G.music.mountList(host.querySelector('#musicList'));
+
       var saver = host.querySelector('#saverMinutes');
       if (saver) saver.addEventListener('change', function () {
         var v = Math.round(u.clamp(u.num(saver.value, 0), 0, 60));

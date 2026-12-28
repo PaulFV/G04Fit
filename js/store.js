@@ -91,7 +91,10 @@
         restSound: true,             // Ton, wenn die Satzpause endet (unabhängig von 'stumm')
         alarmSound: 'signal',        // signal | pulse | chime
         motivation: 'head',          // Motivation auf dem Dashboard: head | cine | card | figure | false
-        saverMinutes: 0              // Bildschirmschoner nach x Minuten, 0 = aus
+        saverMinutes: 0,             // Bildschirmschoner nach x Minuten, 0 = aus
+        film: 'studio',              // studio | uebungen (Dashboard und Bildschirmschoner)
+        music: 'off',                // Musik im Bildschirmschoner: off | beat | own
+        musicShuffle: false
       }
     };
   }

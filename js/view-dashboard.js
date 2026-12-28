@@ -221,7 +221,8 @@
   }
   function filmSlot(style) {
     if (filmStyle() !== style) return '';
-    var words = style === 'cine'
+    // Der Übungsfilm hat eigene Überschriften: dort keine Sprüche darüber
+    var words = style === 'cine' && G.store.state.settings.film !== 'uebungen'
       ? '<span class="film-word">Gib alles</span><span class="film-word">Jede Wiederholung zählt</span><span class="film-word">Dranbleiben</span>'
       : '';
     return '<div class="film-slot film-slot--' + style + '" aria-hidden="true">' + words + '</div>';
@@ -250,8 +251,9 @@
       filmEl.muted = true; filmEl.loop = true; filmEl.autoplay = true;
       filmEl.setAttribute('muted', ''); filmEl.setAttribute('playsinline', '');
       filmEl.disablePictureInPicture = true;
-      filmEl.src = 'assets/motivation.mp4?v=2';
     }
+    var src = G.screensaver.film();
+    if (filmEl.getAttribute('src') !== src) filmEl.setAttribute('src', src);
     slot.insertBefore(filmEl, slot.firstChild);
     var playing = filmEl.play();
     if (playing && playing.catch) playing.catch(function () {});
