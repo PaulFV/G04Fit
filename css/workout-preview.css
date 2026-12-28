@@ -292,14 +292,27 @@
 .reorder__row.is-drag .reorder__grip{cursor:grabbing;color:var(--neon)}
 /* ---------- Runden ---------- */
 .round-head{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border-radius:16px;
-  border:1px solid var(--neon-line);background:rgba(61,255,158,.06);color:var(--tx-0);font:inherit;text-align:left;cursor:pointer}
-.round-head b{flex:1;font-size:17px;color:var(--neon)}
+  border:1px solid rgba(var(--rc),.55);border-left:6px solid rgb(var(--rc));background:rgba(var(--rc),.12);color:var(--tx-0);font:inherit;text-align:left;cursor:pointer}
+.round-head b{flex:1;font-size:17px;color:rgb(var(--rc))}
+.round-head .ui-icon{color:rgb(var(--rc))}
 .round-head span{font-size:12.5px;color:var(--tx-2)}
 .round-head .ui-icon{flex:none;transition:transform .2s ease}
 .round-head.is-open .ui-icon{transform:rotate(90deg)}
-.reorder__round{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-bottom:2px solid var(--neon-line);
+.reorder__round{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-bottom:2px solid rgb(var(--rc));
   user-select:none;-webkit-user-select:none}
-.reorder__round b{flex:1;color:var(--neon);font-size:15px;min-height:36px;display:flex;align-items:center}
-.reorder__round.is-drag{background:rgba(61,255,158,.12)}
+.reorder__round b{flex:1;color:rgb(var(--rc));font-size:15px;min-height:36px;display:flex;align-items:center}
+.reorder__round.is-drag{background:rgba(var(--rc),.14)}
 .reorder__del{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--danger);cursor:pointer}
 .reorder__foot{margin-top:14px}
+.round-c1{--rc:61,255,158}
+.round-c2{--rc:34,211,238}
+.round-c3{--rc:255,200,87}
+.round-c4{--rc:167,139,250}
+.round-c5{--rc:255,159,67}
+:root[data-theme="light"] .round-c1{--rc:6,118,71}
+:root[data-theme="light"] .round-c2{--rc:8,116,140}
+:root[data-theme="light"] .round-c3{--rc:148,98,0}
+:root[data-theme="light"] .round-c4{--rc:104,70,200}
+:root[data-theme="light"] .round-c5{--rc:176,86,8}
+/* Streifen an den Übungen der Runde; bleibt auch bei der hervorgehobenen nächsten Übung */
+.card.round-card{border-left:5px solid rgb(var(--rc))!important}

@@ -797,6 +797,8 @@
     var text = lap === Infinity ? 'fertig' : 'Durchgang ' + lap + '/' + laps;
     return G.i18n ? G.i18n.translate(text) : text;
   }
+  /** Farbklasse einer Runde (fünf Farben, danach von vorn) */
+  function roundColor(r) { return 'round-c' + ((r - 1) % 5 + 1); }
   /** Offen ist ohne eigenes Antippen nur die Runde, die gerade dran ist. */
   function roundOpen(sess, r) {
     if (sess.roundOpen && r in sess.roundOpen) return sess.roundOpen[r];
@@ -814,7 +816,7 @@
     var r = sess.exercises[i].round;
     if (!r || (i > 0 && sess.exercises[i - 1].round === r)) return '';
     var open = roundOpen(sess, r);
-    return '<button type="button" class="round-head' + (open ? ' is-open' : '') + '" data-act="round-toggle" data-round="' + r +
+    return '<button type="button" class="round-head ' + roundColor(r) + (open ? ' is-open' : '') + '" data-act="round-toggle" data-round="' + r +
       '" aria-expanded="' + open + '"><b>Runde ' + r + '</b><span data-round-lap="' + r + '">' + lapLabel(sess, r) + '</span>' +
       u.icon('chevron', 18) + '</button>';
   }
@@ -850,6 +852,7 @@
         var list = body.querySelector('.reorder');
         function number() {
           list.querySelectorAll('.reorder__round > b').forEach(function (el, i) {
+            el.parentNode.className = el.parentNode.className.replace(/ ?round-c\d/, '') + ' ' + roundColor(i + 1);
             el.textContent = (G.i18n ? G.i18n.translate('Runde') : 'Runde') + ' ' + (i + 1);
           });
         }
@@ -1071,7 +1074,9 @@
 
       '<div id="restHost"></div>' +
 
-      sess.exercises.map(function (b, i) { return roundHead(sess, i) + (b.round && !roundOpen(sess, b.round) ? '' : block(b, i)); }).join('') +
+      sess.exercises.map(function (b, i) { var html = b.round && !roundOpen(sess, b.round) ? '' : block(b, i);
+        if (b.round) html = html.replace('class="card', 'class="card round-card ' + roundColor(b.round));
+        return roundHead(sess, i) + html; }).join('') +
 
       (sess.exercises.length > 1 ? '<button class="btn btn--block btn--reorder" data-act="reorder">' + u.icon('grip', 17) + ' Reihenfolge &amp; Runden</button>' : '') +
 
