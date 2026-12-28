@@ -729,6 +729,14 @@
       '</div>';
   }
 
+  /** Welcher Satz bei „− Satz“ wegfällt: der letzte noch nicht abgehakte.
+      -1, wenn alle abgehakt sind oder nur ein Satz übrig ist. */
+  function removableSet(b) {
+    if (b.sets.length < 2) return -1;
+    for (var i = b.sets.length - 1; i >= 0; i--) if (!b.sets[i].done) return i;
+    return -1;
+  }
+
   function block(b, bi) {
     var ex = G.ex.byId(b.exId);
     if (!ex) return '';
@@ -765,6 +773,8 @@
 
       '<div class="btn-row ex-foot">' +
       '<button class="btn btn--sm" data-act="add-set" data-b="' + bi + '">' + u.icon('plus', 15) + ' Satz</button>' +
+      '<button class="btn btn--sm" data-act="del-set" data-b="' + bi + '" title="Letzten Satz entfernen" aria-label="Letzten Satz entfernen"' +
+      (removableSet(b) < 0 ? ' disabled' : '') + '>− Satz</button>' +
       '<button class="btn btn--sm btn--note' + (exNote(ex.id) ? ' has-note' : '') + '" data-act="ex-note" data-ex-note="' + ex.id + '">' + u.icon('exercises', 14) + ' Notiz</button>' +
       '<span class="spacer"></span>' +
       '<span class="tiny dim nowrap" data-reps-total="' + bi + '">' +
@@ -1474,6 +1484,8 @@
           head.className = 'pill ' + (d === b.sets.length ? 'pill--neon' : 'pill--muted');
         }
         refreshRepsTotal(host, bi);
+        var minus = host.querySelector('[data-act="del-set"][data-b="' + bi + '"]');
+        if (minus) minus.disabled = removableSet(s.session.exercises[bi]) < 0;
 
         if (set.done) {
           var r = t.getBoundingClientRect();
@@ -1560,6 +1572,18 @@
         });
         syncClock(s.session);
         G.store.commit('set-added');
+        G.app.rerender();
+      }, signal);
+
+      u.on(host, 'click', '[data-act="del-set"]', function (e, t) {
+        var b = s.session.exercises[+t.getAttribute('data-b')];
+        var i = b ? removableSet(b) : -1;
+        if (i < 0) return;
+        b.sets.splice(i, 1);
+        // Waren die übrigen Sätze schon alle abgehakt, ist die Übung damit fertig
+        if (b.sets.every(function (x) { return x.done; })) b.open = false;
+        syncClock(s.session);
+        G.store.commit('set-removed');
         G.app.rerender();
       }, signal);
 
