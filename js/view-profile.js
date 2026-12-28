@@ -446,6 +446,8 @@
         sw('setMotion', 'Animationen reduzieren', 'Schaltet Bewegungseffekte weitgehend ab.', s.settings.reduceMotion) +
         sw('setMotivation', 'Trainingsmotivation aufs iPhone', 'Sendet an deinen Trainingstagen wechselnde motivierende Push-Nachrichten.', G.store.hasConsent('push')) +
         sw('setRestSound', 'Ton am Ende der Pause', 'Signalton, wenn die Satzpause abgelaufen ist.', s.settings.restSound !== false) +
+        sw('setRestTile', 'Pausen-Kachel im Training', 'Zeigt Pausendauer und Ton oben in der laufenden Einheit.', s.settings.restTile !== false) +
+        sw('setMusicBar', 'Musik-Leiste am unteren Rand', 'Abspielen, Pause und Auswahl, immer erreichbar.', s.settings.musicBar !== false) +
         '<div class="field" style="margin:10px 13px"><label for="filmStyle">Motivation auf dem Dashboard</label>' +
         '<select class="select" id="filmStyle">' +
         [['off', 'Aus'], ['head', 'A – Kopfbild'], ['cine', 'B – Kino-Fenster'], ['card', 'C – Film im Trainings-Kasten'], ['figure', 'D – Leuchtende Figur']]
@@ -791,6 +793,12 @@
         G.store.commit('settings');
       });
       bindSwitch(host, 'setShuffle', function (v) { s.settings.musicShuffle = v; });
+      bindSwitch(host, 'setRestTile', function (v) { s.settings.restTile = v; });
+      bindSwitch(host, 'setMusicBar', function (v) {
+        s.settings.musicBar = v;
+        // Ohne Leiste gäbe es keinen Knopf zum Anhalten
+        if (!v && G.music) G.music.stop();
+      });
       if (G.music) G.music.mountList(host.querySelector('#musicList'));
 
       var saver = host.querySelector('#saverMinutes');

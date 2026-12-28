@@ -8,12 +8,15 @@
   'use strict';
 
   var BEAT = 'assets/beat.wav?v=1';
+  // Tondateien und Videos (von Videos läuft nur der Ton)
+  var ACCEPT = 'audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.mp4,.m4v,.mov,.webm';
   var audio = null;    // ein einziges Element: Safari merkt sich daran die Erlaubnis zum Abspielen
   var queue = [];
   var at = 0;
   var run = 0;         // jede Wiedergabe bekommt eine Nummer; Stoppen macht alte ungültig
   var cache = null;    // zuletzt gelesene Playlist: so kann direkt beim Antippen abgespielt werden
   var held = false;    // angehalten (Pause), Titel und Stelle bleiben
+  var failed = 0;      // nicht abspielbare Titel hintereinander
 
   /* ---------- Reihenfolge (reine Logik) ---------- */
   function moved(list, index, step) {
@@ -69,11 +72,32 @@
     return tx('readwrite', function (st) { rows.forEach(function (r, i) { r.pos = i; st.put(r); }); });
   }
 
+  /** Kann der Browser die Datei abspielen? Im Zweifel (keine Antwort) ja. */
+  function playable(file) {
+    return new Promise(function (ok) {
+      var probe = new Audio(), url = URL.createObjectURL(file);
+      function done(result) {
+        clearTimeout(timer);
+        probe.onloadedmetadata = probe.onerror = null;
+        probe.removeAttribute('src');
+        URL.revokeObjectURL(url);
+        ok(result);
+      }
+      var timer = setTimeout(function () { done(true); }, 8000);
+      probe.onloadedmetadata = function () { done(true); };
+      probe.onerror = function () { done(false); };
+      probe.preload = 'metadata';
+      probe.src = url;
+    });
+  }
+
   /* ---------- Wiedergabe ---------- */
   function player() {
     if (!audio) {
       audio = new Audio();
-      audio.addEventListener('ended', next);
+      audio.addEventListener('ended', function () { failed = 0; next(); });
+      // Ein Titel, der sich nicht abspielen lässt, wird übersprungen (höchstens einmal rundum)
+      audio.addEventListener('error', function () { if (++failed < queue.length) next(); });
     }
     return audio;
   }
@@ -107,6 +131,7 @@
       queue = s.musicShuffle ? shuffled(items) : items.slice();
       at = 0;
       held = false;
+      failed = 0;
       return load(queue[0]).then(function () {
         if (mine !== run) { player().pause(); return false; }
         showState();
@@ -143,11 +168,12 @@
   }
 
   /* ---------- Musik während des Trainings ---------- */
-  /** Leiste am unteren Rand, solange Musik läuft oder angehalten ist */
+  /** Leiste am unteren Rand, immer sichtbar (in den Einstellungen abschaltbar) */
   function showBar() {
-    var bar = document.getElementById('musicBar');
-    document.body.classList.toggle('has-musicbar', isOn());
-    if (!isOn()) { if (bar) bar.remove(); return; }
+    var bar = document.getElementById('musicBar'), s = G.store && G.store.state;
+    var wanted = !!s && s.onboarded && s.settings.musicBar !== false;
+    document.body.classList.toggle('has-musicbar', wanted);
+    if (!wanted) { if (bar) bar.remove(); return; }
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'musicBar';
@@ -164,7 +190,7 @@
     var btn = bar.querySelector('[data-bar="toggle"]');
     btn.textContent = isPlaying() ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
     btn.setAttribute('aria-label', tr('Abspielen oder Pause'));
-    bar.querySelector('.music-bar__title').textContent = '♪ ' + title();
+    bar.querySelector('.music-bar__title').textContent = '♪ ' + (isOn() ? title() : tr('Musik'));
     bar.querySelector('.music-bar__more').textContent = tr('Wählen');
   }
   function showState() {
@@ -210,8 +236,9 @@
 
   function mountList(el) {
     if (!el) return;
-    el.innerHTML = '<label class="btn btn--sm music__add">+ Titel hinzufügen<input type="file" accept="audio/*" multiple hidden></label>' +
-      '<p class="field__hint music__note">Die Titel bleiben auf diesem Gerät.</p><ol class="music__list"></ol>';
+    el.innerHTML = '<label class="btn btn--sm music__add">+ Titel hinzufügen<input type="file" accept="' + ACCEPT + '" multiple hidden></label>' +
+      '<p class="field__hint music__note">MP3, M4A, WAV, OGG, FLAC oder Videos (MP4, MOV, WEBM) – von Videos läuft nur der Ton. Die Titel bleiben auf diesem Gerät.</p>' +
+      '<ol class="music__list"></ol>';
     var ol = el.querySelector('ol'), note = el.querySelector('.music__note'), rows = [];
 
     function fail() { note.textContent = tr('Der Titel konnte nicht gespeichert werden. Vielleicht ist der Speicher voll.'); }
@@ -236,7 +263,14 @@
     el.querySelector('input').addEventListener('change', function () {
       var files = [].slice.call(this.files || []);
       this.value = '';
-      if (files.length) add(files).then(draw, fail);
+      if (!files.length) return;
+      Promise.all(files.map(playable)).then(function (can) {
+        var good = files.filter(function (f, i) { return can[i]; });
+        var bad = files.filter(function (f, i) { return !can[i]; });
+        return (good.length ? add(good) : Promise.resolve()).then(draw).then(function () {
+          if (bad.length) note.textContent = tr('Nicht abspielbar:') + ' ' + bad.map(function (f) { return f.name; }).join(', ');
+        });
+      }).catch(fail);
     });
     ol.addEventListener('click', function (e) {
       var b = e.target.closest('[data-do]');
@@ -256,6 +290,7 @@
       // Training beendet oder abgebrochen: die Musik hört mit auf
       else if (/^session-(finished|abort)/.test(reason || '') || (training && !state.session)) stop();
       training = !!state.session;
+      showState();
     });
   }
 
@@ -265,6 +300,10 @@
       showState();
       if (!ok) G.u.toast('Musik', 'Füge zuerst Titel zur Playlist hinzu.', 'ok');
     }, function () { showState(); G.u.toast('Musik', 'Abspielen nicht möglich. Tippe noch einmal.', 'warn'); });
+  }
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('load', function () { setTimeout(showState, 0); });
   }
 
   G.music = { start: start, stop: stop, isOn: isOn, isPlaying: isPlaying, control: control, openPanel: openPanel, mountList: mountList, moved: moved, shuffled: shuffled };
