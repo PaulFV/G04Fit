@@ -1254,6 +1254,4 @@ body:has(.sidebar.is-open) .music-bar{display:none}
 .music-bar{width:max-content;gap:6px;padding:6px}
 .music-bar__title{max-width:min(230px,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
 .music-bar__title:empty{display:none}
-.music-bar__note{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;font-size:23px;line-height:1;
-  color:#e7dcff;border:1px solid rgba(200,180,255,.55);background:linear-gradient(145deg,rgba(167,139,250,.35),rgba(20,12,44,.55));
-  box-shadow:inset 0 0 14px rgba(167,139,250,.25)}
+.music-bar__note{flex:none;display:grid;place-items:center;width:44px;height:44px;font-size:38px;line-height:1;color:#ff9f43;text-shadow:0 0 14px rgba(255,159,67,.65)}
