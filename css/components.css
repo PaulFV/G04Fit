@@ -1259,3 +1259,12 @@ body:has(.sidebar.is-open) .music-bar{display:none}
 .music-bar .music-chip__btn,.music-bar .music-chip__btn.is-playing{background:none;border:0;box-shadow:none;margin:0;font-size:30px;line-height:1}
 .music-bar .music-chip__btn{color:#3dff9e;text-shadow:0 0 14px rgba(61,255,158,.65)}
 .music-bar .music-chip__btn.is-playing{color:#ff4d5e;text-shadow:0 0 14px rgba(255,77,94,.65)}
+.music-bar__next{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:#7fd8ff;font-size:28px;line-height:1;text-shadow:0 0 14px rgba(127,216,255,.6);cursor:pointer}
+.music-bar__next:disabled{opacity:.35;text-shadow:none;cursor:default}
+/* Passt auch aufs schmale Handy: der Titel gibt nach */
+.music-bar{width:fit-content;max-width:calc(100% - 20px);gap:2px}
+.music-bar__note{width:34px}
+.music-bar__next{width:40px}
+.music-bar .music-chip__btn{width:44px}
+.music-bar__more{width:40px;padding:0}
+.music-bar__title{flex:0 1 auto;min-width:0;margin:0 4px}

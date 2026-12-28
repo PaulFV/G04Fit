@@ -112,9 +112,9 @@
     if (!item.url && queue.length === 1) a.loop = true;
     return a.play();
   }
-  function next() {
+  function next(step) {
     if (!queue.length) return;
-    at = (at + 1) % queue.length;
+    at = (at + (step === -1 ? queue.length - 1 : 1)) % queue.length;
     held = false;
     var p = load(queue[at]);
     if (p && p.catch) p.catch(function () {});
@@ -178,12 +178,13 @@
       bar = document.createElement('div');
       bar.id = 'musicBar';
       bar.className = 'music-bar';
-      bar.innerHTML = '<span class="music-bar__note" aria-hidden="true">\u266A</span><button type="button" class="music-chip__btn" data-bar="toggle"></button>' +
-        '<span class="music-bar__title"></span><button type="button" class="music-bar__more" data-bar="more"></button>';
+      bar.innerHTML = '<span class="music-bar__note" aria-hidden="true">\u266A</span><button type="button" class="music-bar__next" data-bar="prev">\u23EE\uFE0E</button><button type="button" class="music-chip__btn" data-bar="toggle"></button>' +
+        '<button type="button" class="music-bar__next" data-bar="next">\u23ED\uFE0E</button><span class="music-bar__title"></span><button type="button" class="music-bar__more" data-bar="more"></button>';
       bar.addEventListener('click', function (e) {
         var t = e.target.closest('[data-bar]');
         if (!t) return;
-        if (t.getAttribute('data-bar') === 'more') openPanel(); else control();
+        var what = t.getAttribute('data-bar');
+        if (what === 'more') openPanel(); else if (what === 'next') next(); else if (what === 'prev') next(-1); else control();
       });
       document.body.appendChild(bar);
     }
@@ -193,6 +194,12 @@
     btn.setAttribute('aria-label', tr('Abspielen oder Pause'));
     // Nur während Musik läuft oder angehalten ist steht da, was es ist
     bar.querySelector('.music-bar__title').textContent = isOn() ? title() : '';
+    var back = bar.querySelector('[data-bar="prev"]');
+    back.disabled = !isOn();
+    back.setAttribute('aria-label', tr('Voriger Titel'));
+    var skip = bar.querySelector('[data-bar="next"]');
+    skip.disabled = !isOn();
+    skip.setAttribute('aria-label', tr('⏭ Nächster Titel').replace(/^\S+\s/, ''));
     var more = bar.querySelector('.music-bar__more');
     more.innerHTML = G.u.icon('more', 24);
     more.setAttribute('aria-label', tr('Wählen'));
