@@ -5,7 +5,7 @@
    eigenen Programmdateien zwischengespeichert. Der optionale
    Push-Dienst wird nur nach ausdrücklicher Einwilligung verwendet.
    ============================================================ */
-var CACHE = 'g04fit-v2.9.16';
+var CACHE = 'g04fit-v2.9.18';
 
 var ASSETS = [
   './',
@@ -135,7 +135,10 @@ self.addEventListener('fetch', function (e) {
   // wird — danach sind sie auch offline verfügbar. Bei einer neuen
   // Cache-Version wird der alte Cache gelöscht, geänderte Bilder kommen
   // also trotzdem an.
-  if (/\.(?:gif|webp|png|jpe?g|svg|mp4|webm)$/i.test(url.pathname)) {
+  // Videos gehen immer ans Netz: Safari fordert sie in Teilstücken an, aus dem Cache liefen sie nicht.
+  if (/\.(?:mp4|webm)$/i.test(url.pathname)) return;
+
+  if (/\.(?:gif|webp|png|jpe?g|svg)$/i.test(url.pathname)) {
     e.respondWith(
       caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;

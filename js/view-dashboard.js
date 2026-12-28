@@ -154,7 +154,7 @@
     // Die Satzpause wird im Workout-Reiter (vor dem Start und während der
     // Einheit) eingestellt — auf dem Dashboard bewusst nicht mehr.
 
-    return '<section class="dashboard-hero card card--hero card--hl">' +
+    return '<section class="dashboard-hero card card--hero card--hl">' + filmLayer() +
       '<div class="dashboard-hero__content">' +
       '<div class="dashboard-hero__profile">' +
       G.avatar.render(78, { ring: li.pct, level: li.level, hero: true, action: true, fallback: 'assets/dashboard-profile.png?v=2.6.0' }) +
@@ -209,6 +209,16 @@
       '</section>';
   }
 
+  /* ---------- Motivationsfilm als Hintergrund (in den Einstellungen abschaltbar) ----------
+     Stumm und in Schleife hinter dem Trainings-Kasten. Lädt er nicht, bleibt das
+     Standbild des Kastens sichtbar. */
+  function filmLayer() {
+    var s = G.store.state.settings;
+    if (s.motivation === false || s.reduceMotion) return '';
+    return '<video class="dash-film" src="assets/motivation.mp4?v=2" autoplay muted loop playsinline preload="auto" ' +
+      'disablepictureinpicture aria-hidden="true" tabindex="-1"></video>';
+  }
+
   G.views.dashboard = {
     title: 'G04Fit',
     sub: function () {
@@ -243,6 +253,13 @@
           G.app.go('workout');
         });
       });
+      // Safari startet ein per Skript eingefügtes Video nur, wenn muted auch als Eigenschaft gesetzt ist
+      var film = host.querySelector('.dash-film');
+      if (film) {
+        film.muted = true;
+        var playing = film.play();
+        if (playing && playing.catch) playing.catch(function () {});
+      }
       u.on(host, 'click', '[data-act="free"]', function () {
         G.app.go('workout', { free: true });
       });

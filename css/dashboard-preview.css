@@ -422,3 +422,18 @@
   .dashboard-view .dashboard-hero__profile{transform:scale(.8);transform-origin:top left;margin-right:-12px;margin-bottom:-14px}
   .dashboard-stats--row .dashboard-stat__art{display:none}
 }
+/* ---------- Motivationsfilm im Hintergrund des Trainings-Kastens ---------- */
+.dashboard-hero .dash-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;
+  z-index:0;pointer-events:none;border-radius:inherit;opacity:.85;
+  /* links ausgeblendet, damit die Schrift lesbar bleibt */
+  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.6) 45%,#000 80%);
+  mask-image:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.6) 45%,#000 80%)}
+.dashboard-hero__copy,.dashboard-hero__actions{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+:root[data-theme="light"] .dashboard-hero .dash-film{opacity:.4}
+@media (prefers-reduced-motion:reduce){.dashboard-hero .dash-film{display:none}}
+/* Am Handy mehr Höhe, damit die Figur über Schrift und Knöpfen zu sehen ist */
+@media (max-width:700px) and (min-height:701px){
+  .dashboard-view .dashboard-hero:has(.dash-film){min-height:340px;display:flex;flex-direction:column;justify-content:space-between}
+  .dashboard-hero .dash-film{object-position:center 45%;
+    -webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 75%);mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 75%)}
+}
