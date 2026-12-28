@@ -12,6 +12,7 @@
   var queue = [];
   var at = 0;
   var run = 0;         // jede Wiedergabe bekommt eine Nummer; Stoppen macht alte ungültig
+  var cache = null;    // zuletzt gelesene Playlist: so kann direkt beim Antippen abgespielt werden
 
   /* ---------- Reihenfolge (reine Logik) ---------- */
   function moved(list, index, step) {
@@ -49,7 +50,8 @@
   }
   function list() {
     return tx('readonly', function (st) { return st.getAll(); }).then(function (rows) {
-      return (rows || []).sort(function (a, b) { return a.pos - b.pos; });
+      cache = (rows || []).sort(function (a, b) { return a.pos - b.pos; });
+      return cache;
     });
   }
   function add(files) {
@@ -90,27 +92,72 @@
     at = (at + 1) % queue.length;
     var p = load(queue[at]);
     if (p && p.catch) p.catch(function () {});
+    showState();
   }
-  /** Startet die eingestellte Musik. Wird abgelehnt, wenn der Browser ohne
-      Antippen nichts abspielen darf. Ergibt false, wenn nichts eingestellt ist. */
-  function start() {
+  /** Startet `kind` ('beat' | 'own'), ohne Angabe die im Bildschirmschoner
+      eingestellte Musik. Wird abgelehnt, wenn der Browser ohne Antippen nichts
+      abspielen darf. Ergibt false, wenn es nichts abzuspielen gibt. */
+  function start(kind) {
     var s = G.store.state.settings, mine = ++run;
-    if (s.music !== 'beat' && s.music !== 'own') return Promise.resolve(false);
-    var source = s.music === 'beat' ? Promise.resolve([{ url: BEAT }]) : list();
-    return source.then(function (items) {
+    kind = kind || s.music;
+    function begin(items) {
       if (mine !== run || !items.length) return false;
-      queue = s.musicShuffle ? shuffled(items) : items;
+      queue = s.musicShuffle ? shuffled(items) : items.slice();
       at = 0;
       return load(queue[0]).then(function () {
         if (mine !== run) { player().pause(); return false; }
         return true;
       });
-    });
+    }
+    if (kind !== 'beat' && kind !== 'own') return Promise.resolve(false);
+    try {
+      if (kind === 'beat') return Promise.resolve(begin([{ url: BEAT }]));
+      if (cache && cache.length) return Promise.resolve(begin(cache));
+    } catch (e) { return Promise.reject(e); }
+    return list().then(begin);
   }
   function stop() {
     run++;
     queue = [];
     if (audio) { audio.pause(); release(); audio.removeAttribute('src'); }
+  }
+  function isOn() { return !!queue.length; }
+  function title() {
+    if (!queue.length) return '';
+    return queue[at].url ? 'Fitness-Beat' : queue[at].name;
+  }
+
+  /* ---------- Musik während des Trainings ---------- */
+  function showState() {
+    var chip = document.querySelector('.music-chip b');
+    if (chip) chip.textContent = tr(isOn() ? 'Musik an' : 'Musik');
+    var now = document.getElementById('musicNow');
+    if (now) now.textContent = isOn() ? '♪ ' + title() : tr('Keine Musik');
+  }
+  function openPanel() {
+    list().then(showState, function () {});
+    G.u.openSheet('Musik im Training',
+      '<p class="music__now" id="musicNow"></p>' +
+      '<div class="btn-row"><button type="button" class="btn btn--sm" data-m="beat">Fitness-Beat</button>' +
+      '<button type="button" class="btn btn--sm" data-m="own">Meine Playlist</button></div>' +
+      '<div class="btn-row music__controls"><button type="button" class="btn btn--sm" data-m="next">⏭ Nächster Titel</button>' +
+      '<button type="button" class="btn btn--sm" data-m="stop">■ Stopp</button></div>' +
+      '<div id="musicPanelList"></div>',
+      function (body) {
+        mountList(body.querySelector('#musicPanelList'));
+        body.addEventListener('click', function (e) {
+          var t = e.target.closest('[data-m]');
+          if (!t) return;
+          var what = t.getAttribute('data-m');
+          if (what === 'stop') { stop(); showState(); return; }
+          if (what === 'next') { next(); showState(); return; }
+          start(what).then(function (ok) {
+            showState();
+            if (!ok) G.u.toast('Musik', 'Füge zuerst Titel zur Playlist hinzu.', 'ok');
+          }, function () { G.u.toast('Musik', 'Abspielen nicht möglich. Tippe noch einmal.', 'warn'); });
+        });
+        showState();
+      });
   }
 
   /* ---------- Playlist in den Einstellungen ---------- */
@@ -156,12 +203,16 @@
     draw().catch(fail);
   }
 
+  var training = false;
   // „Alle Daten löschen“ entfernt auch die eigenen Titel
   if (G.store && G.store.subscribe) {
     G.store.subscribe(function (state, reason) {
-      if (reason === 'wipe') { stop(); clear().catch(function () {}); }
+      if (reason === 'wipe') { stop(); cache = null; clear().catch(function () {}); }
+      // Training beendet oder abgebrochen: die Musik hört mit auf
+      else if (/^session-(finished|abort)/.test(reason || '') || (training && !state.session)) stop();
+      training = !!state.session;
     });
   }
 
-  G.music = { start: start, stop: stop, mountList: mountList, moved: moved, shuffled: shuffled };
+  G.music = { start: start, stop: stop, isOn: isOn, openPanel: openPanel, mountList: mountList, moved: moved, shuffled: shuffled };
 })(G04Fit);
