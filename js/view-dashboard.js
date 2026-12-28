@@ -154,7 +154,7 @@
     // Die Satzpause wird im Workout-Reiter (vor dem Start und während der
     // Einheit) eingestellt — auf dem Dashboard bewusst nicht mehr.
 
-    return '<section class="dashboard-hero card card--hero card--hl">' +
+    return '<section class="dashboard-hero card card--hero card--hl">' + filmSlot('card') +
       '<div class="dashboard-hero__content">' +
       '<div class="dashboard-hero__profile">' +
       G.avatar.render(78, { ring: li.pct, level: li.level, hero: true, action: true, fallback: 'assets/dashboard-profile.png?v=2.6.0' }) +
@@ -209,34 +209,51 @@
       '</section>';
   }
 
-  /* ---------- Motivationsfilm hinter dem ganzen Dashboard (in den Einstellungen abschaltbar) ----------
-     Stumm und in Schleife. Das Video hängt direkt am body und bleibt beim
-     Neuaufbau des Dashboards stehen, damit der Film nicht von vorn beginnt. */
-  function filmWanted() {
+  /* ---------- Motivation auf dem Dashboard: vier Darstellungen (Einstellungen) ----------
+     head = Film als Kopfbild, cine = eigenes Kino-Fenster, card = Film im Trainings-Kasten,
+     figure = ruhige leuchtende Figur hinter dem ganzen Dashboard. */
+  var STYLES = ['head', 'cine', 'card', 'figure'];
+  var filmEl = null;   // bleibt beim Neuaufbau erhalten, damit der Film nicht von vorn beginnt
+  function filmStyle() {
     var s = G.store.state.settings;
-    return s.motivation !== false && !s.reduceMotion;
+    if (s.motivation === false || s.reduceMotion) return '';
+    return STYLES.indexOf(s.motivation) >= 0 ? s.motivation : 'head';
   }
-  function removeFilm() {
-    var v = document.getElementById('dashFilm');
-    if (v) v.remove();
-    document.body.classList.remove('has-film');
+  function filmSlot(style) {
+    if (filmStyle() !== style) return '';
+    var words = style === 'cine'
+      ? '<span class="film-word">Gib alles</span><span class="film-word">Jede Wiederholung zählt</span><span class="film-word">Dranbleiben</span>'
+      : '';
+    return '<div class="film-slot film-slot--' + style + '" aria-hidden="true">' + words + '</div>';
   }
-  function showFilm() {
-    if (!filmWanted()) { removeFilm(); return; }
-    var v = document.getElementById('dashFilm');
-    if (!v) {
-      v = document.createElement('video');
-      v.id = 'dashFilm';
-      v.className = 'dash-film';
-      // Safari startet ein per Skript erzeugtes Video nur, wenn muted auch als Eigenschaft gesetzt ist
-      v.muted = true; v.loop = true; v.autoplay = true;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.disablePictureInPicture = true;
-      v.src = 'assets/motivation.mp4?v=2';
-      document.body.insertBefore(v, document.body.querySelector('.shell'));
+  function removeFigure() {
+    var f = document.getElementById('dashFigure');
+    if (f) f.remove();
+  }
+  function showFilm(host) {
+    var style = filmStyle();
+    if (style !== 'figure') removeFigure();
+    else if (!document.getElementById('dashFigure')) {
+      var fig = document.createElement('div');
+      fig.id = 'dashFigure';
+      fig.className = 'dash-figure';
+      fig.setAttribute('aria-hidden', 'true');
+      fig.innerHTML = '<img src="assets/avatar/anatomy-front-v4.webp" alt="">';
+      document.body.insertBefore(fig, document.body.querySelector('.shell'));
     }
-    document.body.classList.add('has-film');
-    var playing = v.play();
+    var slot = host.querySelector('.film-slot');
+    if (!slot) { if (filmEl) filmEl.pause(); return; }
+    if (!filmEl) {
+      filmEl = document.createElement('video');
+      filmEl.className = 'dash-film';
+      // Safari startet ein per Skript erzeugtes Video nur, wenn muted auch als Eigenschaft gesetzt ist
+      filmEl.muted = true; filmEl.loop = true; filmEl.autoplay = true;
+      filmEl.setAttribute('muted', ''); filmEl.setAttribute('playsinline', '');
+      filmEl.disablePictureInPicture = true;
+      filmEl.src = 'assets/motivation.mp4?v=2';
+    }
+    slot.insertBefore(filmEl, slot.firstChild);
+    var playing = filmEl.play();
     if (playing && playing.catch) playing.catch(function () {});
   }
 
@@ -247,8 +264,10 @@
       return u.fmtDate(u.today()) + ' · ' + G.journey.mode(s.profile.mode).name + '-Modus';
     },
     render: function () {
-      return '<div class="view stack dashboard-view">' +
+      return '<div class="view stack dashboard-view' + (filmStyle() ? ' film-' + filmStyle() : '') + '">' +
+        filmSlot('head') +
         heroCard() +
+        filmSlot('cine') +
         '<section class="dashboard-week card"><div class="card__head dashboard-card__head">' + u.icon('dashboard', 18) + '<h3>Diese Woche</h3>' +
         '<span class="spacer"></span><span class="pill pill--muted dashboard-week__count">' + weekCount() + '</span></div>' +
         weekStrip() + '</section>' +
@@ -258,7 +277,11 @@
     },
     unmount: function () {
       // Läuft vor jedem Neuaufbau: erst danach prüfen, ob das Dashboard wirklich verlassen wurde
-      setTimeout(function () { if (!document.querySelector('.dashboard-view')) removeFilm(); }, 0);
+      setTimeout(function () {
+        if (document.querySelector('.dashboard-view')) return;
+        removeFigure();
+        if (filmEl) filmEl.pause();
+      }, 0);
     },
     mount: function (host) {
       /* Schnellzugriff */
@@ -278,7 +301,7 @@
           G.app.go('workout');
         });
       });
-      showFilm();
+      showFilm(host);
       u.on(host, 'click', '[data-act="free"]', function () {
         G.app.go('workout', { free: true });
       });

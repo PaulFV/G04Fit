@@ -422,25 +422,43 @@
   .dashboard-view .dashboard-hero__profile{transform:scale(.8);transform-origin:top left;margin-right:-12px;margin-bottom:-14px}
   .dashboard-stats--row .dashboard-stat__art{display:none}
 }
-/* ---------- Motivationsfilm hinter dem ganzen Dashboard ---------- */
-.dash-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:.6}
-/* Der Trainings-Kasten wird durchsichtig, damit der Film auch dort zu sehen ist */
-.has-film .dashboard-view .dashboard-hero{
-  background:linear-gradient(90deg,rgba(3,13,11,.72),rgba(3,15,12,.4) 60%,rgba(3,15,12,.15))}
-.has-film .dashboard-hero__copy,.has-film .dashboard-hero__actions{text-shadow:0 1px 8px rgba(0,0,0,.7)}
-:root[data-theme="light"] .dash-film{opacity:.28}
-:root[data-theme="light"] .has-film .dashboard-view .dashboard-hero{
-  background:linear-gradient(90deg,rgba(255,255,255,.82),rgba(255,255,255,.5) 60%,rgba(255,255,255,.2))}
-:root[data-theme="light"] .has-film .dashboard-hero__copy,:root[data-theme="light"] .has-film .dashboard-hero__actions{text-shadow:none}
-/* Am Handy etwas Luft im Kasten, damit die Figur zu sehen ist */
-@media (max-width:700px) and (min-height:701px){
-  .has-film .dashboard-view .dashboard-hero{min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
-}
-@media (prefers-reduced-motion:reduce){.dash-film{display:none}}
-.has-film .dashboard-view .dashboard-hero{-webkit-backdrop-filter:none;backdrop-filter:none}
-.has-film .dashboard-hero::before{display:none}
-/* Hochformat: Film im oberen Teil, damit die Figur im durchsichtigen Kasten steht; unten läuft er weich aus */
-@media (max-width:700px) and (min-height:701px){
-  .dash-film{height:78%;opacity:.8;-webkit-mask-image:linear-gradient(180deg,#000 65%,transparent);mask-image:linear-gradient(180deg,#000 65%,transparent)}
-  .has-film .dashboard-view .dashboard-hero{min-height:390px}
-}
+/* ---------- Motivation: vier Darstellungen ---------- */
+.film-slot{position:relative;overflow:hidden}
+.film-slot .dash-film{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+/* A: Kopfbild, läuft nach unten aus */
+.film-slot--head{height:min(92vw,380px);margin:-14px -6px -86px;
+  -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.film-head .dashboard-hero{min-height:0;background:linear-gradient(145deg,rgba(9,28,23,.94),rgba(4,16,13,.96))}
+.film-head .dashboard-hero::before{display:none}
+
+/* B: Kino-Fenster mit Sprüchen */
+.film-slot--cine{height:clamp(170px,48vw,260px);border-radius:20px;border:1px solid var(--neon);box-shadow:0 0 22px rgba(61,255,158,.28);flex:none}
+.film-word{position:absolute;left:14px;bottom:10px;right:14px;font-style:italic;font-weight:900;font-size:24px;line-height:1.1;text-transform:uppercase;
+  color:#fff;text-shadow:0 2px 12px #000,0 0 18px rgba(61,255,158,.6);opacity:0;animation:filmWord 9s ease-in-out infinite}
+.film-word + .film-word{animation-delay:3s}
+.film-word + .film-word + .film-word{animation-delay:6s}
+@keyframes filmWord{0%{opacity:0;transform:translateX(-30px)}6%,28%{opacity:1;transform:none}34%,100%{opacity:0}}
+
+/* C: rechts im Trainings-Kasten */
+.film-slot--card{position:absolute;top:0;right:0;bottom:0;width:62%;z-index:0;border-radius:inherit;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.film-card .dashboard-hero{background:linear-gradient(145deg,rgba(9,28,23,.96),rgba(4,16,13,.98))}
+.film-card .dashboard-hero__copy,.film-card .dashboard-hero__actions{text-shadow:0 1px 8px rgba(0,0,0,.8)}
+
+/* D: leuchtende Figur hinter allem */
+.dash-figure{position:fixed;inset:0;z-index:-1;pointer-events:none;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,rgba(16,64,47,.85),transparent 68%)}
+.dash-figure img{height:88%;max-width:100%;object-fit:contain;opacity:.55;filter:drop-shadow(0 0 22px rgba(61,255,158,.8));
+  animation:figureBreath 5s ease-in-out infinite}
+@keyframes figureBreath{50%{transform:scale(1.035);filter:drop-shadow(0 0 34px rgba(61,255,158,1))}}
+.dashboard-view.film-figure .dashboard-hero{background:rgba(6,20,16,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+.film-figure .dashboard-hero::before{display:none}
+
+:root[data-theme="light"] .dashboard-view.film-head .dashboard-hero,
+:root[data-theme="light"] .dashboard-view.film-card .dashboard-hero{background:linear-gradient(145deg,#fff,#eef6f2)}
+:root[data-theme="light"] .dashboard-view.film-figure .dashboard-hero{background:rgba(255,255,255,.6)}
+:root[data-theme="light"] .dash-figure{background:none}
+:root[data-theme="light"] .dash-figure img{opacity:.3}
+:root[data-theme="light"] .film-card .dashboard-hero__copy,:root[data-theme="light"] .film-card .dashboard-hero__actions{text-shadow:none}
+@media (prefers-reduced-motion:reduce){.film-slot,.dash-figure{display:none}}
