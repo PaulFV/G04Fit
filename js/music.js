@@ -189,6 +189,7 @@
     }
     var btn = bar.querySelector('[data-bar="toggle"]');
     btn.textContent = isPlaying() ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
+    btn.classList.toggle('is-playing', isPlaying());
     btn.setAttribute('aria-label', tr('Abspielen oder Pause'));
     bar.querySelector('.music-bar__title').textContent = '♪ ' + (isOn() ? title() : tr('Musik'));
     bar.querySelector('.music-bar__more').textContent = tr('Wählen');
