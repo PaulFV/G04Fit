@@ -738,14 +738,13 @@
     return -1;
   }
 
-  /** Musik-Kachel: links die Auswahl, rechts Start/Pause und Stopp */
+  /** Musik-Kachel: links ein Knopf für Start/Pause, rechts „Wählen“ */
   function musicTile() {
     var on = !!G.music && G.music.isOn(), playing = !!G.music && G.music.isPlaying();
     return '<div class="rest-chip music-chip">' +
-      '<button type="button" class="music-chip__open" data-act="music">♪ <b>' + (!on ? 'Musik' : playing ? 'Musik an' : 'Musik pausiert') + '</b>' +
-      '<span class="rest-chip__edit">Wählen</span></button>' +
       '<button type="button" class="music-chip__btn" data-act="music-toggle" aria-label="Abspielen oder Pause">' + (playing ? '\u23F8\uFE0E' : '\u25B6\uFE0E') + '</button>' +
-      '<button type="button" class="music-chip__btn" data-act="music-stop" aria-label="Stopp"' + (on ? '' : ' disabled') + '>\u25A0\uFE0E</button></div>';
+      '<button type="button" class="music-chip__open" data-act="music">♪ <b>' + (!on ? 'Musik' : playing ? 'Musik an' : 'Musik pausiert') + '</b>' +
+      '<span class="rest-chip__edit">Wählen</span></button></div>';
   }
 
   function block(b, bi) {
@@ -1719,8 +1718,7 @@
       u.on(host, 'click', '[data-act="ex-menu"]', function (e, t) { openExMenu(host, +t.getAttribute('data-b')); }, signal);
       u.on(host, 'click', '[data-act="reorder"]', openReorder, signal);
       u.on(host, 'click', '[data-act="music"]', function () { if (G.music) G.music.openPanel(); }, signal);
-      u.on(host, 'click', '[data-act="music-toggle"]', function () { if (G.music) G.music.control('toggle'); }, signal);
-      u.on(host, 'click', '[data-act="music-stop"]', function () { if (G.music) G.music.control('stop'); }, signal);
+      u.on(host, 'click', '[data-act="music-toggle"]', function () { if (G.music) G.music.control(); }, signal);
       u.on(host, 'click', '[data-act="round-toggle"]', function (e, t) {
         var r = +t.getAttribute('data-round');
         s.session.roundOpen = s.session.roundOpen || {};
