@@ -146,8 +146,6 @@
     if (chip) chip.textContent = tr(!isOn() ? 'Musik' : held ? 'Musik pausiert' : 'Musik an');
     var btn = document.querySelector('[data-act="music-toggle"]');
     if (btn) btn.textContent = isPlaying() ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
-    var off = document.querySelector('[data-act="music-stop"]');
-    if (off) off.disabled = !isOn();
     var now = document.getElementById('musicNow');
     if (now) now.textContent = isOn() ? '♪ ' + title() : tr('Keine Musik');
   }
@@ -233,9 +231,8 @@
     });
   }
 
-  /** Die Knöpfe auf der Kachel; meldet, wenn nichts abgespielt werden kann */
-  function control(what) {
-    if (what === 'stop') { stop(); showState(); return; }
+  /** Der Knopf auf der Kachel; meldet, wenn nichts abgespielt werden kann */
+  function control() {
     toggle().then(function (ok) {
       showState();
       if (!ok) G.u.toast('Musik', 'Füge zuerst Titel zur Playlist hinzu.', 'ok');
