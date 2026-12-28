@@ -227,10 +227,11 @@
   }
 
   /* ---------- Musik während des Trainings ---------- */
-  /** Leiste am unteren Rand, immer sichtbar (in den Einstellungen abschaltbar) */
+  /** Leiste am unteren Rand, nur im Bereich „Training“ (in den Einstellungen abschaltbar) */
   function showBar() {
     var bar = document.getElementById('musicBar'), s = G.store && G.store.state;
-    var wanted = !!s && s.onboarded && s.settings.musicBar !== false;
+    var wanted = !!s && s.onboarded && s.settings.musicBar !== false &&
+      !!(G.app && G.app.view && G.app.view() === 'workout');
     document.body.classList.toggle('has-musicbar', wanted);
     if (!wanted) { if (bar) bar.remove(); return; }
     if (!bar) {
@@ -421,5 +422,5 @@
     window.addEventListener('load', function () { setTimeout(showState, 0); });
   }
 
-  G.music = { start: start, stop: stop, isOn: isOn, isPlaying: isPlaying, control: control, openPanel: openPanel, mountList: mountList, moved: moved, shuffled: shuffled };
+  G.music = { start: start, stop: stop, isOn: isOn, isPlaying: isPlaying, control: control, openPanel: openPanel, showState: showState, mountList: mountList, moved: moved, shuffled: shuffled };
 })(G04Fit);

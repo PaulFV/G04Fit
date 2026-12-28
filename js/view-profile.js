@@ -447,7 +447,7 @@
         sw('setMotivation', 'Trainingsmotivation aufs iPhone', 'Sendet an deinen Trainingstagen wechselnde motivierende Push-Nachrichten.', G.store.hasConsent('push')) +
         sw('setRestSound', 'Ton am Ende der Pause', 'Signalton, wenn die Satzpause abgelaufen ist.', s.settings.restSound !== false) +
         sw('setRestTile', 'Pausen-Kachel im Training', 'Zeigt Pausendauer und Ton oben in der laufenden Einheit.', s.settings.restTile !== false) +
-        sw('setMusicBar', 'Musik-Leiste am unteren Rand', 'Abspielen, Pause und Auswahl, immer erreichbar.', s.settings.musicBar !== false) +
+        sw('setMusicBar', 'Musik-Leiste im Training', 'Abspielen, Pause und Auswahl am unteren Rand.', s.settings.musicBar !== false) +
         '<div class="field" style="margin:10px 13px"><label for="filmStyle">Motivation auf dem Dashboard</label>' +
         '<select class="select" id="filmStyle">' +
         [['off', 'Aus'], ['head', 'A – Kopfbild'], ['cine', 'B – Kino-Fenster'], ['card', 'C – Film im Trainings-Kasten'], ['figure', 'D – Leuchtende Figur']]

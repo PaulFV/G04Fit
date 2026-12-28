@@ -169,6 +169,8 @@
 
     buildNav();
     updateChrome();
+    // Die Musik-Leiste gehört nur zum Training
+    if (G.music) G.music.showState();
     if (G.i18n) G.i18n.apply(document.body);
     if (afterFn) afterFn();
   }
@@ -374,6 +376,7 @@
   G.app = {
     NAV: NAV,
     go: go,
+    view: function () { return current; },
     rerender: rerender,
     setTheme: setTheme,
     install: install,
