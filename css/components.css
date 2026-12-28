@@ -1243,11 +1243,11 @@
 :root[data-theme="light"] .music-bar{background:rgba(255,255,255,.97)}
 @media (max-width:980px){ .has-musicbar .main{padding-bottom:calc(var(--tabbar-h) + 84px)} }
 body:has(.sidebar.is-open) .music-bar{display:none}
-/* Leiste in Violett, damit sie sich vom Inhalt abhebt; Start grün, Anhalten orange */
+/* Leiste in Violett, damit sie sich vom Inhalt abhebt; Start grün, Anhalten rot */
 .music-bar{border-color:rgba(167,139,250,.75);background:linear-gradient(100deg,rgba(62,36,128,.97),rgba(34,20,72,.97));
   box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 18px rgba(139,92,246,.35);color:#fff}
 .music-bar .music-chip__btn{border:0;background:#3dff9e;color:#04261a;box-shadow:0 0 14px rgba(61,255,158,.5)}
-.music-bar .music-chip__btn.is-playing{background:#ff9f43;color:#2b1500;box-shadow:0 0 14px rgba(255,159,67,.55)}
+.music-bar .music-chip__btn.is-playing{background:#ff4d5e;color:#fff;box-shadow:0 0 14px rgba(255,77,94,.6)}
 .music-bar .music-bar__more{color:#d9ccff}
 :root[data-theme="light"] .music-bar{background:linear-gradient(100deg,#6d43d9,#54309f)}
 /* Ohne Text: kompakt in der Mitte, verdeckt weniger */
