@@ -178,8 +178,8 @@
       bar = document.createElement('div');
       bar.id = 'musicBar';
       bar.className = 'music-bar';
-      bar.innerHTML = '<button type="button" class="music-chip__btn" data-bar="toggle"></button>' +
-        '<span class="music-bar__note" aria-hidden="true">\u266A</span><span class="music-bar__title"></span><button type="button" class="music-bar__more" data-bar="more"></button>';
+      bar.innerHTML = '<span class="music-bar__note" aria-hidden="true">\u266A</span><button type="button" class="music-chip__btn" data-bar="toggle"></button>' +
+        '<span class="music-bar__title"></span><button type="button" class="music-bar__more" data-bar="more"></button>';
       bar.addEventListener('click', function (e) {
         var t = e.target.closest('[data-bar]');
         if (!t) return;
