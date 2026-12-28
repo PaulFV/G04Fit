@@ -34,42 +34,101 @@
     return out;
   }
 
-  /* ---------- Speicher ---------- */
+  /* ---------- Speicher: mehrere Playlists, alles nur auf diesem Gerät ---------- */
+  var LIST_KEY = 'gofit.music.list';   // gerade gewählte Playlist
+
+  function current() {
+    try { return +localStorage.getItem(LIST_KEY) || 1; } catch (e) { return 1; }
+  }
+  function choose(id) {
+    try { localStorage.setItem(LIST_KEY, String(id)); } catch (e) { /* gesperrter Speicher */ }
+    cache = null;
+  }
   function db() {
     return new Promise(function (ok, no) {
-      var req = indexedDB.open('g04fit-media', 1);
-      req.onupgradeneeded = function () { req.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true }); };
-      req.onsuccess = function () { ok(req.result); };
+      var req = indexedDB.open('g04fit-media', 2);
+      req.onupgradeneeded = function () {
+        ['tracks', 'lists'].forEach(function (name) {
+          if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name, { keyPath: 'id', autoIncrement: true });
+        });
+      };
+      req.onsuccess = function () {
+        // Gibt eine neuere Version die Datenbank frei, statt sie zu blockieren
+        req.result.onversionchange = function () { req.result.close(); };
+        ok(req.result);
+      };
       req.onerror = function () { no(req.error); };
     });
   }
-  function tx(mode, work) {
+  function tx(store, mode, work) {
     return db().then(function (d) {
       return new Promise(function (ok, no) {
-        var t = d.transaction('tracks', mode), result = work(t.objectStore('tracks'));
+        var t = d.transaction(store, mode), result = work(t.objectStore(store));
         t.oncomplete = function () { d.close(); ok(result && result.result); };
         t.onerror = t.onabort = function () { d.close(); no(t.error); };
       });
     });
   }
+  function all(store) {
+    return tx(store, 'readonly', function (st) { return st.getAll(); }).then(function (rows) { return rows || []; });
+  }
+  /** Alle Playlists; die erste gibt es immer (auch für Titel aus früheren Versionen). */
+  function lists() {
+    return all('lists').then(function (rows) {
+      if (rows.length) return rows;
+      var first = { id: 1, name: 'Meine Playlist' };
+      return tx('lists', 'readwrite', function (st) { st.put(first); }).then(function () { return [first]; });
+    });
+  }
+  function inList(row, id) { return (row.list || 1) === id; }
+  /** Die Titel der gewählten Playlist in ihrer Reihenfolge */
   function list() {
-    return tx('readonly', function (st) { return st.getAll(); }).then(function (rows) {
-      cache = (rows || []).sort(function (a, b) { return a.pos - b.pos; });
-      return cache;
+    var id = current();
+    return all('tracks').then(function (rows) {
+      var mine = rows.filter(function (r) { return inList(r, id); }).sort(function (x, y) { return x.pos - y.pos; });
+      if (id === current()) cache = mine;
+      return mine;
     });
   }
   function add(files) {
+    var id = current();
     return list().then(function (rows) {
       var pos = rows.length ? rows[rows.length - 1].pos + 1 : 0;
-      return tx('readwrite', function (st) {
-        files.forEach(function (f) { st.add({ name: f.name.replace(/\.[^.]+$/, ''), blob: f, pos: pos++ }); });
+      return tx('tracks', 'readwrite', function (st) {
+        files.forEach(function (f) { st.add({ name: f.name.replace(/\.[^.]+$/, ''), blob: f, pos: pos++, list: id }); });
       });
     });
   }
-  function remove(id) { return tx('readwrite', function (st) { st.delete(id); }); }
-  function clear() { return tx('readwrite', function (st) { st.clear(); }); }
+  function remove(id) { return tx('tracks', 'readwrite', function (st) { st.delete(id); }); }
   function reorder(rows) {
-    return tx('readwrite', function (st) { rows.forEach(function (r, i) { r.pos = i; st.put(r); }); });
+    return tx('tracks', 'readwrite', function (st) { rows.forEach(function (r, i) { r.pos = i; st.put(r); }); });
+  }
+  function createList(name) {
+    return lists().then(function (rows) {
+      var id = rows.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1;
+      return tx('lists', 'readwrite', function (st) { st.put({ id: id, name: name }); }).then(function () { choose(id); });
+    });
+  }
+  /** Löscht die gewählte Playlist samt Titeln; eine bleibt immer. */
+  function removeList() {
+    var id = current();
+    return lists().then(function (rows) {
+      if (rows.length < 2) return;
+      return all('tracks').then(function (tracks) {
+        return tx('tracks', 'readwrite', function (st) {
+          tracks.forEach(function (t) { if (inList(t, id)) st.delete(t.id); });
+        });
+      }).then(function () {
+        return tx('lists', 'readwrite', function (st) { st.delete(id); });
+      }).then(function () {
+        choose(rows.filter(function (r) { return r.id !== id; })[0].id);
+      });
+    });
+  }
+  function clear() {
+    return tx('tracks', 'readwrite', function (st) { st.clear(); }).then(function () {
+      return tx('lists', 'readwrite', function (st) { st.clear(); });
+    });
   }
 
   /** Kann der Browser die Datei abspielen? Im Zweifel (keine Antwort) ja. */
@@ -247,14 +306,38 @@
 
   function mountList(el) {
     if (!el) return;
-    el.innerHTML = '<label class="btn btn--sm music__add">+ Titel hinzufügen<input type="file" accept="' + ACCEPT + '" multiple hidden></label>' +
+    el.innerHTML = '<div class="music__lists"><select class="select music__pick" aria-label="Playlist"></select>' +
+      '<button type="button" class="btn btn--sm music__dellist">Liste löschen</button></div>' +
+      '<div class="music__lists"><input class="input music__name" type="text" maxlength="30" placeholder="Name der neuen Liste">' +
+      '<button type="button" class="btn btn--sm music__newlist">+ Neue Liste</button></div>' +
+      '<label class="btn btn--sm music__add">+ Titel hinzufügen<input type="file" accept="' + ACCEPT + '" multiple hidden></label>' +
       '<p class="field__hint music__note">MP3, M4A, WAV, OGG, FLAC oder Videos (MP4, MOV, WEBM) – von Videos läuft nur der Ton. Die Titel bleiben auf diesem Gerät.</p>' +
       '<ol class="music__list"></ol>';
     var ol = el.querySelector('ol'), note = el.querySelector('.music__note'), rows = [];
+    var pick = el.querySelector('.music__pick'), name = el.querySelector('.music__name'), del = el.querySelector('.music__dellist');
+    var sure = false;
 
     function fail() { note.textContent = tr('Der Titel konnte nicht gespeichert werden. Vielleicht ist der Speicher voll.'); }
+    function askAgain(on) {
+      sure = on;
+      del.textContent = tr(on ? 'Wirklich löschen?' : 'Liste löschen');
+      del.classList.toggle('btn--danger', on);
+    }
     function draw() {
-      return list().then(function (r) {
+      askAgain(false);
+      return lists().then(function (ls) {
+        if (!ls.some(function (l) { return l.id === current(); })) choose(ls[0].id);
+        pick.innerHTML = '';
+        ls.forEach(function (l) {
+          var o = document.createElement('option');
+          o.value = l.id;
+          o.textContent = l.id === 1 && l.name === 'Meine Playlist' ? tr(l.name) : l.name;
+          o.selected = l.id === current();
+          pick.appendChild(o);
+        });
+        del.disabled = ls.length < 2;
+        return list();
+      }).then(function (r) {
         rows = r;
         ol.innerHTML = '';
         rows.forEach(function (row, i) {
@@ -268,10 +351,30 @@
           li.setAttribute('data-i', i);
           ol.appendChild(li);
         });
-        if (G.i18n) G.i18n.apply(el);
+        if (G.i18n) G.i18n.apply(ol);
       });
     }
-    el.querySelector('input').addEventListener('change', function () {
+    /** Läuft gerade eine eigene Liste, spielt danach die neu gewählte */
+    function switched() {
+      var playing = isOn() && !queue[at].url;
+      draw().then(function () {
+        if (!playing) return;
+        stop();
+        if (rows.length) start('own').catch(function () {});
+      }, fail);
+    }
+    pick.addEventListener('change', function () { choose(+pick.value); switched(); });
+    el.querySelector('.music__newlist').addEventListener('click', function () {
+      var text = name.value.trim();
+      if (!text) { name.focus(); return; }
+      name.value = '';
+      createList(text).then(draw, fail);
+    });
+    del.addEventListener('click', function () {
+      if (!sure) { askAgain(true); return; }
+      removeList().then(switched, fail);
+    });
+    el.querySelector('input[type=file]').addEventListener('change', function () {
       var files = [].slice.call(this.files || []);
       this.value = '';
       if (!files.length) return;
@@ -290,6 +393,7 @@
       var job = what === 'del' ? remove(rows[i].id) : reorder(moved(rows, i, what === 'up' ? -1 : 1));
       job.then(draw, fail);
     });
+    if (G.i18n) G.i18n.apply(el);
     draw().catch(fail);
   }
 
