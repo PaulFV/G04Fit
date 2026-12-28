@@ -375,7 +375,7 @@
     // Übungen und laufende Einheit
     'Bewegungsablauf': 'Movement', 'Vorderseite': 'Front view', 'Technikhinweise': 'Technique tips', 'Beanspruchte Muskeln': 'Muscles worked',
     'Übung auswählen': 'Choose exercise', 'Übung suchen …': 'Search exercises …', 'Countdown in der Mitte nach jedem Satz': 'Countdown in the centre after each set',
-    'Wdh.': 'reps', 'Satz': 'Set', 'Satz abhaken': 'Tick off set', '− Satz': '− Set', 'Letzten Satz entfernen': 'Remove last set', 'Notiz zur Einheit': 'Workout note',
+    'Wdh.': 'reps', 'Satz': 'Set', 'Satz abhaken': 'Tick off set', '− Satz': '− Set', 'Letzten Satz entfernen': 'Remove last set', 'Reihenfolge ändern': 'Change order', 'Übungen verschieben': 'Move exercises', 'Übung verschieben': 'Move exercise', 'Am Griff rechts nach oben oder unten ziehen.': 'Drag the handle on the right up or down.', 'Notiz zur Einheit': 'Workout note',
     'Wie lief das Training? Was ist aufgefallen?': 'How did the workout go? Anything you noticed?',
     'Volumen': 'Volume', 'War leicht': 'Felt easy', 'War schwer': 'Felt hard', 'Einheit abgeschlossen': 'Workout completed',
 

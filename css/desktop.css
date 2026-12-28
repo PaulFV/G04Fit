@@ -18,7 +18,8 @@
   .session-view #sessHero .btn-row{flex:0 0 auto;width:auto}
   .session-view #sessHero .btn-row .btn{flex:0 0 auto;min-width:160px}
   .session-view .btn--finish,
-  .session-view .btn--add-ex{justify-self:center;width:100%;max-width:520px}
+  .session-view .btn--add-ex,
+  .session-view .btn--reorder{justify-self:center;width:100%;max-width:520px}
   /* Angaben nebeneinander halten; reicht der Platz nicht, rutschen die Knöpfe darunter */
   .session-view #sessHero > .row > div:not(.btn-row):not(.ring-wrap){min-width:300px !important}
 
