@@ -422,18 +422,25 @@
   .dashboard-view .dashboard-hero__profile{transform:scale(.8);transform-origin:top left;margin-right:-12px;margin-bottom:-14px}
   .dashboard-stats--row .dashboard-stat__art{display:none}
 }
-/* ---------- Motivationsfilm im Hintergrund des Trainings-Kastens ---------- */
-.dashboard-hero .dash-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;
-  z-index:0;pointer-events:none;border-radius:inherit;opacity:.85;
-  /* links ausgeblendet, damit die Schrift lesbar bleibt */
-  -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.6) 45%,#000 80%);
-  mask-image:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.6) 45%,#000 80%)}
-.dashboard-hero__copy,.dashboard-hero__actions{text-shadow:0 1px 8px rgba(0,0,0,.6)}
-:root[data-theme="light"] .dashboard-hero .dash-film{opacity:.4}
-@media (prefers-reduced-motion:reduce){.dashboard-hero .dash-film{display:none}}
-/* Am Handy mehr Höhe, damit die Figur über Schrift und Knöpfen zu sehen ist */
+/* ---------- Motivationsfilm hinter dem ganzen Dashboard ---------- */
+.dash-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:.6}
+/* Der Trainings-Kasten wird durchsichtig, damit der Film auch dort zu sehen ist */
+.has-film .dashboard-view .dashboard-hero{
+  background:linear-gradient(90deg,rgba(3,13,11,.72),rgba(3,15,12,.4) 60%,rgba(3,15,12,.15))}
+.has-film .dashboard-hero__copy,.has-film .dashboard-hero__actions{text-shadow:0 1px 8px rgba(0,0,0,.7)}
+:root[data-theme="light"] .dash-film{opacity:.28}
+:root[data-theme="light"] .has-film .dashboard-view .dashboard-hero{
+  background:linear-gradient(90deg,rgba(255,255,255,.82),rgba(255,255,255,.5) 60%,rgba(255,255,255,.2))}
+:root[data-theme="light"] .has-film .dashboard-hero__copy,:root[data-theme="light"] .has-film .dashboard-hero__actions{text-shadow:none}
+/* Am Handy etwas Luft im Kasten, damit die Figur zu sehen ist */
 @media (max-width:700px) and (min-height:701px){
-  .dashboard-view .dashboard-hero:has(.dash-film){min-height:340px;display:flex;flex-direction:column;justify-content:space-between}
-  .dashboard-hero .dash-film{object-position:center 45%;
-    -webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 75%);mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,.35) 75%)}
+  .has-film .dashboard-view .dashboard-hero{min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){.dash-film{display:none}}
+.has-film .dashboard-view .dashboard-hero{-webkit-backdrop-filter:none;backdrop-filter:none}
+.has-film .dashboard-hero::before{display:none}
+/* Hochformat: Film im oberen Teil, damit die Figur im durchsichtigen Kasten steht; unten läuft er weich aus */
+@media (max-width:700px) and (min-height:701px){
+  .dash-film{height:78%;opacity:.8;-webkit-mask-image:linear-gradient(180deg,#000 65%,transparent);mask-image:linear-gradient(180deg,#000 65%,transparent)}
+  .has-film .dashboard-view .dashboard-hero{min-height:390px}
 }

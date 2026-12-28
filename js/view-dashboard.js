@@ -154,7 +154,7 @@
     // Die Satzpause wird im Workout-Reiter (vor dem Start und während der
     // Einheit) eingestellt — auf dem Dashboard bewusst nicht mehr.
 
-    return '<section class="dashboard-hero card card--hero card--hl">' + filmLayer() +
+    return '<section class="dashboard-hero card card--hero card--hl">' +
       '<div class="dashboard-hero__content">' +
       '<div class="dashboard-hero__profile">' +
       G.avatar.render(78, { ring: li.pct, level: li.level, hero: true, action: true, fallback: 'assets/dashboard-profile.png?v=2.6.0' }) +
@@ -209,14 +209,35 @@
       '</section>';
   }
 
-  /* ---------- Motivationsfilm als Hintergrund (in den Einstellungen abschaltbar) ----------
-     Stumm und in Schleife hinter dem Trainings-Kasten. Lädt er nicht, bleibt das
-     Standbild des Kastens sichtbar. */
-  function filmLayer() {
+  /* ---------- Motivationsfilm hinter dem ganzen Dashboard (in den Einstellungen abschaltbar) ----------
+     Stumm und in Schleife. Das Video hängt direkt am body und bleibt beim
+     Neuaufbau des Dashboards stehen, damit der Film nicht von vorn beginnt. */
+  function filmWanted() {
     var s = G.store.state.settings;
-    if (s.motivation === false || s.reduceMotion) return '';
-    return '<video class="dash-film" src="assets/motivation.mp4?v=2" autoplay muted loop playsinline preload="auto" ' +
-      'disablepictureinpicture aria-hidden="true" tabindex="-1"></video>';
+    return s.motivation !== false && !s.reduceMotion;
+  }
+  function removeFilm() {
+    var v = document.getElementById('dashFilm');
+    if (v) v.remove();
+    document.body.classList.remove('has-film');
+  }
+  function showFilm() {
+    if (!filmWanted()) { removeFilm(); return; }
+    var v = document.getElementById('dashFilm');
+    if (!v) {
+      v = document.createElement('video');
+      v.id = 'dashFilm';
+      v.className = 'dash-film';
+      // Safari startet ein per Skript erzeugtes Video nur, wenn muted auch als Eigenschaft gesetzt ist
+      v.muted = true; v.loop = true; v.autoplay = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.disablePictureInPicture = true;
+      v.src = 'assets/motivation.mp4?v=2';
+      document.body.insertBefore(v, document.body.querySelector('.shell'));
+    }
+    document.body.classList.add('has-film');
+    var playing = v.play();
+    if (playing && playing.catch) playing.catch(function () {});
   }
 
   G.views.dashboard = {
@@ -234,6 +255,10 @@
         quickStats() +
         quickRow() +
         '</div>';
+    },
+    unmount: function () {
+      // Läuft vor jedem Neuaufbau: erst danach prüfen, ob das Dashboard wirklich verlassen wurde
+      setTimeout(function () { if (!document.querySelector('.dashboard-view')) removeFilm(); }, 0);
     },
     mount: function (host) {
       /* Schnellzugriff */
@@ -253,13 +278,7 @@
           G.app.go('workout');
         });
       });
-      // Safari startet ein per Skript eingefügtes Video nur, wenn muted auch als Eigenschaft gesetzt ist
-      var film = host.querySelector('.dash-film');
-      if (film) {
-        film.muted = true;
-        var playing = film.play();
-        if (playing && playing.catch) playing.catch(function () {});
-      }
+      showFilm();
       u.on(host, 'click', '[data-act="free"]', function () {
         G.app.go('workout', { free: true });
       });
