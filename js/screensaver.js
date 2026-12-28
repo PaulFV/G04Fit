@@ -17,6 +17,11 @@
 
   function tr(text) { return G.i18n ? G.i18n.translate(text) : text; }
 
+  /** Der in den Einstellungen gewählte Film (Dashboard und Bildschirmschoner) */
+  function film() {
+    return G.store.state.settings.film === 'uebungen' ? 'assets/uebungen.mp4?v=1' : 'assets/motivation.mp4?v=2';
+  }
+
   function clock() {
     var el = box && box.querySelector('b');
     if (!el) return;
@@ -31,7 +36,7 @@
     box.className = 'saver';
     box.setAttribute('role', 'button');
     box.setAttribute('tabindex', '0');
-    box.innerHTML = '<video class="saver__film" src="assets/motivation.mp4?v=2" muted loop autoplay playsinline></video>' +
+    box.innerHTML = '<video class="saver__film" src="' + film() + '" muted loop autoplay playsinline></video>' +
       '<b class="saver__time"></b><span class="saver__hint"></span>';
     box.querySelector('span').textContent = tr('Tippen zum Beenden');
     // Erst der vollständige Klick schließt: so trifft der Tipp nichts, was darunter liegt
@@ -42,12 +47,32 @@
     video.muted = true;
     var playing = video.play();
     if (playing && playing.catch) playing.catch(function () {});
+    startMusic();
+  }
+
+  /** Darf der Browser nicht von selbst abspielen, erscheint ein Knopf dafür. */
+  function startMusic() {
+    if (!G.music) return;
+    var mine = box;
+    G.music.start().catch(function () {
+      if (box !== mine || box.querySelector('.saver__music')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn saver__music';
+      btn.textContent = tr('Musik starten');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();   // nur Musik starten, den Schoner offen lassen
+        G.music.start().then(function () { btn.remove(); }, function () {});
+      });
+      box.appendChild(btn);
+    });
   }
 
   function hide() {
     if (!box) return;
     box.remove();
     box = null;
+    if (G.music) G.music.stop();
     last = Date.now();
   }
 
@@ -70,5 +95,5 @@
   });
   setInterval(check, 2000);
 
-  G.screensaver = { due: due, show: show, hide: hide };
+  G.screensaver = { due: due, show: show, hide: hide, film: film };
 })(G04Fit);
