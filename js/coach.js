@@ -126,7 +126,7 @@
     // gesteigert werden nur die Wiederholungen, auch über den üblichen
     // Bereich hinaus. Ausnahme: Varianten, die ausdrücklich mit
     // Zusatzgewicht gedacht sind (id enthält "weighted").
-    if (ex.bw && !/weighted/.test(ex.id)) {
+    if (ex.bw && !/weighted/.test(ex.id) && !(/crunch|situp/.test(ex.id) && topWeight > 0)) {
       var en = G.i18n && G.i18n.locale() === 'en';
       var bestTop = Math.max.apply(null, repsAtTop);
       var target;

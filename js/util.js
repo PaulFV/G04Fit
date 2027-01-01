@@ -64,7 +64,7 @@ G04Fit.VERSION = '2.1.0';
       mit Zusatzgewicht entsprechend "Eigengewicht + 5 kg". */
   function fmtSetWeight(ex, weight) {
     var w = num(weight, 0);
-    if (!ex || !ex.bw) return fmt(w) + ' kg';
+    if (!ex || !ex.bw || /crunch|situp/.test(ex.id)) return fmt(w) + ' kg';
     var bw = G.store && G.store.state && G.store.state.profile && G.store.state.profile.weight;
     var en = G.i18n && G.i18n.locale() === 'en';
     if (w > 0) return bw ? (en ? 'Body weight + ' : 'Eigengewicht + ') + fmt(w) + ' kg' : '+' + fmt(w) + ' kg';

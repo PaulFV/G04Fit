@@ -1371,8 +1371,9 @@
   G.MUSCLE_ORDER = MUSCLE_ORDER;
   G.EXERCISES = EX;
   /** Körpergewichtsübungen laufen mit dem eigenen Gewicht (kein Gewichtsfeld).
-      Ausnahme: Varianten mit Zusatzgewicht oder Kurzhantel. */
-  function ownWeight(ex) { return !!(ex && ex.bw) && !/weighted|-db$/.test(ex.id); }
+      Ausnahme: Varianten mit Zusatzgewicht oder Kurzhantel, außerdem Crunches und
+      Sit-ups (dort bewegt man nicht das ganze Körpergewicht). */
+  function ownWeight(ex) { return !!(ex && ex.bw) && !/weighted|-db$|crunch|situp/.test(ex.id); }
 
   G.ex = { byId: byId, byMuscle: byMuscle, suggestStart: suggestStart, ownWeight: ownWeight };
 })(G04Fit);

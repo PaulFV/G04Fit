@@ -315,7 +315,8 @@
         sets: (b.sets || []).map(function (x) {
           var reps = +x.reps || 0;
           return {
-            weight: G.ex.ownWeight(ex) ? 0 : (+x.weight || 0),
+            weight: G.ex.ownWeight(ex) && !x.body ? 0 : (+x.weight || 0),
+            body: +x.body || undefined,
             reps: reps,
             targetReps: x.targetReps ? x.targetReps.slice() : [reps, reps],
             done: false,
