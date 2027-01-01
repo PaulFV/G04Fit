@@ -127,7 +127,7 @@
     function check() {
       if (document.activeElement !== el) return;
       var bar = document.querySelector('.topbar');
-      var top = (vv ? vv.offsetTop : 0) + (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 12;
+      var top = Math.max(vv ? vv.offsetTop : 0, bar ? bar.getBoundingClientRect().bottom : 0) + 12;
       var bottom = (vv ? vv.offsetTop + vv.height : window.innerHeight) - 12;
       var r = el.getBoundingClientRect();
       if (r.top >= top && r.bottom <= bottom) return;
@@ -590,13 +590,14 @@
   /* ------------------------------------------------------------
      Laufende Einheit
      ------------------------------------------------------------ */
-  /** Liegestütze: kein Gewichtsfeld, stattdessen steht das eigene Körpergewicht
-      (Profil) da — es wird nur angezeigt, nicht eingegeben. */
+  /** Liegestütze & Co.: im Gewichtsfeld steht das eigene Körpergewicht (Profil)
+      und lässt sich ändern. Gespeichert als `body`; was über dem Körpergewicht
+      liegt, zählt wie bisher als Zusatzgewicht (`weight`). */
   function ownWeightOnly(ex) { return G.ex.ownWeight(ex); }
-  function ownWeightCell() {
-    var bw = G.store.state.profile.weight;
-    return '<div class="input-suffix"><input class="input" type="text" readonly tabindex="-1" value="' +
-      (bw ? u.esc(u.fmt(bw)) : '–') + '" aria-label="Eigengewicht"><span>kg</span></div>';
+  function ownWeightCell(set) {
+    var v = set.body || G.store.state.profile.weight;
+    return '<div class="input-suffix"><input class="input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="' +
+      (v ? +v : '') + '" placeholder="–" data-f="body" aria-label="Eigengewicht"><span>kg</span></div>';
   }
   /** Sätze dieser Übung aus dem letzten abgeschlossenen Training (für
       „Letztes Mal“ unter jedem Satz, 21.10.2026). */
@@ -614,7 +615,8 @@
   function prevLabel(p, ex) {
     if (!p) return '';
     if (ex.time) return (+p.reps || 0) + ' s';
-    if (ownWeightOnly(ex) || !+p.weight) return '× ' + (+p.reps || 0);
+    if (ownWeightOnly(ex)) return (p.body ? u.fmt(+p.body) + ' kg ' : '') + '× ' + (+p.reps || 0);
+    if (!+p.weight) return '× ' + (+p.reps || 0);
     return u.fmt(+p.weight) + ' kg × ' + (+p.reps || 0);
   }
   function setRow(bi, si, set, ex, last) {
@@ -622,7 +624,7 @@
       '<span class="set-row__n">' + (si + 1) + '</span>' +
       (ex.time
         ? '<button type="button" class="hold-start" data-act="hold" data-b="' + bi + '" data-s="' + si + '">' + u.icon('play', 14) + '<span>Starten</span></button>'
-        : ownWeightOnly(ex) ? ownWeightCell()
+        : ownWeightOnly(ex) ? ownWeightCell(set)
         : '<div class="input-suffix"><input class="input" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="' + set.weight + '" data-f="weight" aria-label="Gewicht"><span>kg</span></div>') +
       '<div class="input-suffix"><input class="input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" value="' +
       set.reps + '" data-f="reps" aria-label="' + (ex.time ? 'Sekunden' : 'Wiederholungen') + '"><span>' +
@@ -1510,7 +1512,7 @@
     },
     // Der Pausentimer gehört zur laufenden Einheit und läuft auch weiter,
     // wenn innerhalb von G04Fit eine andere Ansicht geöffnet wird.
-    unmount: function () {},
+    unmount: function () { document.body.classList.remove('is-typing'); },
     mount: function (host) {
       syncWakeLock();
       var s = G.store.state;
@@ -1599,10 +1601,12 @@
       /* --- Feld antippen (iPhone): Dauer-Animationen ruhen, Feld bleibt sichtbar --- */
       u.on(host, 'focusin', '.set-row input', function (e, t) {
         host.classList.add('is-editing');
+        document.body.classList.add('is-typing');
         keepVisible(t);
       }, signal);
       u.on(host, 'focusout', '.set-row input', function () {
         host.classList.remove('is-editing');
+        document.body.classList.remove('is-typing');
       }, signal);
 
       /* --- Werte ändern --- */
@@ -1610,7 +1614,12 @@
         var row = t.closest('.set-row');
         var bi = +row.getAttribute('data-b'), si = +row.getAttribute('data-s');
         var f = t.getAttribute('data-f');
-        s.session.exercises[bi].sets[si][f] = u.clamp(u.num(String(t.value).replace(',', '.'), 0), 0, 1000);
+        var set = s.session.exercises[bi].sets[si];
+        set[f] = u.clamp(u.num(String(t.value).replace(',', '.'), 0), 0, 1000);
+        if (f === 'body') {
+          set.weight = set.body ? Math.max(0, Math.round((set.body - (s.profile.weight || set.body)) * 10) / 10) : 0;
+          if (!set.body) delete set.body;
+        }
         refreshHero();
         if (f === 'reps') refreshRepsTotal(host, bi);
         saveSoon();
@@ -1746,6 +1755,7 @@
         var b = s.session.exercises[bi];
         var last = b.sets[b.sets.length - 1];
         b.sets.push({
+          body: last ? last.body : undefined,
           weight: last ? last.weight : 0,
           reps: last ? last.reps : 10,
           targetReps: last ? last.targetReps : [8, 12],

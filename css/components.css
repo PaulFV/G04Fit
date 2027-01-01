@@ -1274,3 +1274,5 @@ body:has(.sidebar.is-open) .music-bar{display:none}
 /* Die Leiste hat immer dieselbe Größe, egal ob und was läuft */
 .music-bar{width:calc(100% - 20px);max-width:440px;height:60px;box-sizing:border-box}
 .music-bar__title,.music-bar__title:empty{display:block;flex:1 1 0;min-width:0;max-width:none;text-align:center}
+/* Beim Tippen darf die Leiste nicht auf dem Eingabefeld liegen */
+body.is-typing .music-bar{display:none}
